@@ -196,10 +196,6 @@
       margin: 0;
     }
 
-    .sidebar-tip strong {
-      color: var(--kx-text);
-    }
-
     .sidebar-session {
       display: flex;
       align-items: center;
@@ -277,14 +273,6 @@
       .app-header .layout {
         padding: 0 0.875rem;
       }
-
-      .sidebar-title {
-        font-size: 0.625rem;
-      }
-
-      .sidebar-tip {
-        font-size: 0.75rem;
-      }
     }
 
     .content {
@@ -327,21 +315,6 @@
       }
     }
 
-    @media (max-width: 479.98px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.65rem;
-      }
-
-      .stat-card {
-        padding: 0.75rem 0.85rem;
-      }
-
-      .stat-value {
-        font-size: 1.3rem;
-      }
-    }
-
     .stat-card {
       background: var(--kx-surface);
       border: 1px solid var(--kx-border);
@@ -381,11 +354,6 @@
       margin-top: 0.3rem;
     }
 
-    .stat-note.is-alert {
-      color: var(--kx-warning);
-      font-weight: 600;
-    }
-
     .panel-card {
       background: var(--kx-surface);
       border: 1px solid var(--kx-border);
@@ -400,24 +368,6 @@
       padding: 0.5rem 0.75rem 0;
       border-bottom: 1px solid var(--kx-border);
       flex-wrap: wrap;
-    }
-
-    @media (max-width: 767.98px) {
-      .tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-
-      .tabs::-webkit-scrollbar {
-        display: none;
-      }
-
-      .tab-btn {
-        white-space: nowrap;
-        flex: 0 0 auto;
-      }
     }
 
     .tab-btn {
@@ -467,12 +417,6 @@
       padding: 1.25rem;
     }
 
-    @media (max-width: 575.98px) {
-      .view-pane {
-        padding: 0.9rem;
-      }
-    }
-
     .toolbar {
       display: flex;
       align-items: center;
@@ -511,7 +455,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -519,11 +463,6 @@
       background: var(--kx-text);
       border-color: var(--kx-text);
       color: #faf8f5;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--kx-accent);
-      border-color: var(--kx-accent);
     }
 
     .btn-outline {
@@ -543,19 +482,9 @@
       padding: 0.4rem 0.75rem;
     }
 
-    .btn-ghost:hover:not(:disabled) {
-      background: var(--kx-cream);
-      color: var(--kx-text);
-    }
-
     .btn-sm {
       font-size: 0.8125rem;
       padding: 0.35rem 0.75rem;
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--kx-accent);
-      outline-offset: 2px;
     }
 
     .card-grid {
@@ -572,13 +501,7 @@
       border: 1px solid var(--kx-border);
       border-radius: var(--kx-radius-sm);
       padding: 1rem;
-      box-shadow: 0 1px 2px rgba(31, 46, 31, 0.03);
       min-width: 0;
-    }
-
-    .product-card.is-dirty {
-      border-color: #b9c8b9;
-      background: linear-gradient(180deg, #fbfdfb 0%, #ffffff 100%);
     }
 
     .product-card-top {
@@ -606,21 +529,12 @@
       color: var(--kx-soft-muted);
       font-size: 0.6875rem;
       font-weight: 600;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .product-head {
-      min-width: 0;
-      flex: 1 1 auto;
     }
 
     .product-title {
       font-size: 0.9375rem;
       font-weight: 600;
-      line-height: 1.35;
       margin: 0;
-      color: var(--kx-text);
       overflow-wrap: anywhere;
     }
 
@@ -628,7 +542,6 @@
       font-size: 0.75rem;
       color: var(--kx-muted);
       margin: 0.15rem 0 0;
-      overflow-wrap: anywhere;
     }
 
     .product-meta {
@@ -641,19 +554,13 @@
       color: var(--kx-soft-muted);
     }
 
-    .product-meta .dot {
-      color: var(--kx-border-strong);
-    }
-
     .stock-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
       font-size: 0.6875rem;
       font-weight: 700;
       padding: 0.25rem 0.5rem;
       border-radius: 999px;
-      white-space: nowrap;
       border: 1px solid transparent;
     }
 
@@ -681,16 +588,6 @@
       gap: 0.75rem;
     }
 
-    @media (max-width: 380px) {
-      .field-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .field {
-      min-width: 0;
-    }
-
     .field label {
       display: block;
       font-size: 0.75rem;
@@ -703,7 +600,6 @@
       width: 100%;
       font: inherit;
       font-size: 0.875rem;
-      font-variant-numeric: tabular-nums;
       padding: 0.45rem 0.6rem;
       border: 1px solid var(--kx-border-strong);
       border-radius: 0.5rem;
@@ -711,10 +607,9 @@
       color: var(--kx-text);
     }
 
-    .field input:focus {
-      outline: none;
-      border-color: var(--kx-accent);
-      box-shadow: 0 0 0 3px rgba(45, 66, 45, 0.15);
+    .field input:disabled {
+      background: var(--kx-cream);
+      color: var(--kx-muted);
     }
 
     .card-footer {
@@ -728,17 +623,9 @@
       margin-top: auto;
     }
 
-    .card-price {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--kx-text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .card-price .unit {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--kx-soft-muted);
+    .card-actions {
+      display: flex;
+      gap: 0.4rem;
     }
 
     .orders-list {
@@ -750,9 +637,23 @@
     .order-card {
       background: var(--kx-cream);
       border: 1px solid var(--kx-sand);
+      border-left: 4px solid var(--kx-warning);
       border-radius: var(--kx-radius-sm);
       padding: 1rem;
       min-width: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .order-card.status-confirmed {
+      background: #f3fbf6;
+      border-color: #b7e4c7;
+      border-left-color: var(--kx-success);
+    }
+
+    .order-card.status-cancelled {
+      background: #fff7f7;
+      border-color: #fecaca;
+      border-left-color: var(--kx-danger);
     }
 
     .order-head {
@@ -771,24 +672,86 @@
     }
 
     .order-customer {
-      font-size: 0.9375rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
       color: var(--kx-text);
       margin: 0.15rem 0 0;
-      overflow-wrap: anywhere;
     }
 
-    .order-contact {
-      font-size: 0.8125rem;
-      color: var(--kx-muted);
-      margin: 0.1rem 0 0;
-    }
-
+    .order-contact,
     .order-address {
       font-size: 0.8125rem;
       color: var(--kx-muted);
-      margin: 0.25rem 0 0;
-      overflow-wrap: anywhere;
+      margin: 0.15rem 0 0;
+    }
+
+    .order-status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--kx-warning-bg);
+      color: var(--kx-warning);
+      border: 1px solid #fde68a;
+    }
+
+    .order-status-pill.is-confirmed {
+      background: var(--kx-success-bg);
+      color: var(--kx-success);
+      border-color: #86efac;
+    }
+
+    .order-status-pill.is-cancelled {
+      background: var(--kx-danger-bg);
+      color: var(--kx-danger);
+      border-color: #fca5a5;
+    }
+
+    .order-decision-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-decision {
+      border-radius: 999px;
+      padding: 0.36rem 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: 1px solid var(--kx-border-strong);
+      background: var(--kx-surface);
+      color: var(--kx-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-confirm.is-active {
+      background: var(--kx-success);
+      border-color: var(--kx-success);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.22);
+    }
+
+    .btn-confirm:not(.is-active):hover:not(:disabled) {
+      background: var(--kx-success-bg);
+      border-color: #86efac;
+      color: var(--kx-success);
+    }
+
+    .btn-cancel.is-active {
+      background: var(--kx-danger);
+      border-color: var(--kx-danger);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(180, 35, 24, 0.2);
+    }
+
+    .btn-cancel:not(.is-active):hover:not(:disabled) {
+      background: var(--kx-danger-bg);
+      border-color: #fca5a5;
+      color: var(--kx-danger);
     }
 
     .order-items {
@@ -809,7 +772,7 @@
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      margin-top: 0.6rem;
+      margin-top: 0.65rem;
     }
 
     .order-total {
@@ -823,44 +786,10 @@
       color: var(--kx-soft-muted);
     }
 
-    .select-status {
-      font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      padding: 0.35rem 0.6rem;
-      border-radius: 999px;
-      border: 1px solid var(--kx-border-strong);
-      background: var(--kx-surface);
-      color: var(--kx-text);
-      cursor: pointer;
-    }
-
-    .select-status:focus-visible {
-      outline: 2px solid var(--kx-accent);
-      outline-offset: 1px;
-    }
-
     .empty-state {
       text-align: center;
       padding: 2.5rem 1rem;
       color: var(--kx-muted);
-    }
-
-    .empty-state .empty-title {
-      font-weight: 600;
-      color: var(--kx-text);
-      margin: 0 0 0.25rem;
-    }
-
-    .empty-state .empty-text {
-      font-size: 0.875rem;
-      margin: 0;
-    }
-
-    .empty-state .empty-hint {
-      font-size: 0.8125rem;
-      color: var(--kx-soft-muted);
-      margin: 0.35rem 0 0;
     }
 
     .form-grid {
@@ -917,33 +846,6 @@
       margin: 0.5rem 0 0;
     }
 
-    .inline-error[hidden] {
-      display: none;
-    }
-
-    .footer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding: 0.875rem 1.25rem;
-      border-top: 1px solid var(--kx-border);
-      background: rgba(244, 247, 244, 0.75);
-    }
-
-    .footer-note {
-      font-size: 0.8125rem;
-      color: var(--kx-muted);
-      margin: 0;
-    }
-
-    .footer-actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
     .toast-msg {
       position: fixed;
       right: 1rem;
@@ -971,11 +873,24 @@
       background: var(--kx-danger);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
-        animation: none !important;
-      }
+    .passcode-setup {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--kx-border-strong);
+    }
+
+    .detail-table th,
+    .detail-table td {
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--kx-border);
+      font-size: 0.85rem;
+      vertical-align: top;
+    }
+
+    .detail-table th {
+      color: var(--kx-muted);
+      width: 36%;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -1016,8 +931,25 @@
         <button id="login-btn" type="submit" class="btn btn-primary w-100">Unlock admin</button>
       </form>
 
-      <p class="small text-soft-muted mt-3 mb-0">Passcode is configured on the server (<span
-          class="font-monospace">ADMIN_PASSCODE</span>). Use a strong secret.</p>
+      <div class="passcode-setup">
+        <button type="button" id="toggle-setup-btn" class="btn btn-ghost btn-sm w-100">
+          Set / Change custom passcode
+        </button>
+        <form id="setup-passcode-form" class="mt-2 hidden" novalidate>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold-kx" for="new-custom-passcode">New custom passcode</label>
+            <input id="new-custom-passcode" type="password" class="form-control form-control-sm"
+              placeholder="At least 4 characters" minlength="4" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold-kx" for="confirm-custom-passcode">Confirm passcode</label>
+            <input id="confirm-custom-passcode" type="password" class="form-control form-control-sm"
+              placeholder="Re-enter passcode" minlength="4" required>
+          </div>
+          <p id="setup-error" class="inline-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-outline btn-sm w-100 mt-1">Save custom passcode</button>
+        </form>
+      </div>
     </div>
 
     <div id="panel" class="hidden" style="grid-column: 1 / -1; display: contents;">
@@ -1051,8 +983,7 @@
         <div class="page-head">
           <div>
             <h1 class="page-title" id="page-title">Products &amp; stock</h1>
-            <p class="page-subtitle" id="page-subtitle">Update prices and inventory, then save the changes to the
-              backend.</p>
+            <p class="page-subtitle" id="page-subtitle">Click Edit on a card to update name, image, price and stock, then click Save.</p>
           </div>
           <div class="d-flex gap-2 flex-wrap">
             <button id="refresh-btn" type="button" class="btn btn-outline">Refresh</button>
@@ -1097,33 +1028,16 @@
             <div class="toolbar">
               <div>
                 <p class="toolbar-title">Inventory editor</p>
-                <p class="toolbar-hint">Changes stay local until you save. Unsaved edits are shown on the affected
-                  cards.</p>
+                <p class="toolbar-hint">Click Edit on any product card to unlock its fields, then click Save.</p>
               </div>
-              <div class="d-flex gap-2 flex-wrap">
-                <button id="clear-changes-btn" type="button" class="btn btn-ghost btn-sm hidden">Discard
-                  changes</button>
-              </div>
+              <button id="clear-changes-btn" type="button" class="btn btn-ghost btn-sm hidden">Discard changes</button>
             </div>
-
             <div id="products-list" class="card-grid" aria-live="polite"></div>
-
             <div id="products-empty" class="panel-card empty-state hidden">
-              <p class="empty-title">No products loaded</p>
-              <p class="empty-text">Make sure the backend server is running, then refresh the panel.</p>
-              <p class="empty-hint">Open this panel through <span class="font-monospace">/admin</span> so the API is
-                reachable.</p>
+              <p class="fw-semibold-kx mb-1">No products loaded</p>
+              <p class="small mb-0">Make sure the backend server is running, then refresh the panel.</p>
             </div>
-
             <div id="products-error" class="alert-box alert-danger hidden" role="alert"></div>
-
-            <div id="products-footer" class="footer-bar">
-              <p class="footer-note">Edit price (MMK) or stock, then save. Only products whose values changed are sent
-                to the server.</p>
-              <div class="footer-actions">
-                <button id="save-btn" type="button" class="btn btn-primary">Save changes</button>
-              </div>
-            </div>
           </div>
 
           <div id="add-view" class="view-pane hidden" role="tabpanel" aria-labelledby="tab-add">
@@ -1136,12 +1050,12 @@
                     <input id="p-name" name="name" type="text" required minlength="2" maxlength="120"
                       placeholder="e.g. Rose Toner" autocomplete="off">
                   </div>
-                  <div class="field" style="margin-top: 0.75rem;">
+                  <div class="field mt-3">
                     <label for="p-mmName">Name (Myanmar)</label>
                     <input id="p-mmName" name="mmName" type="text" maxlength="200" placeholder="မြန်မာအမည်"
                       autocomplete="off">
                   </div>
-                  <div class="field" style="margin-top: 0.75rem;">
+                  <div class="field mt-3">
                     <label for="p-category">Category <span class="text-danger">*</span></label>
                     <select id="p-category" name="category" required class="form-select">
                       <option value="skincare">Skincare</option>
@@ -1149,7 +1063,7 @@
                       <option value="lotion">Lotion</option>
                     </select>
                   </div>
-                  <div class="field" style="margin-top: 0.75rem;">
+                  <div class="field mt-3">
                     <label for="p-concern">Skin concern</label>
                     <select id="p-concern" name="concern" class="form-select">
                       <option value="hydration">Hydration</option>
@@ -1159,6 +1073,17 @@
                       <option value="acne">Acne</option>
                       <option value="repair">Repair</option>
                     </select>
+                  </div>
+                  <div class="field mt-3">
+                    <label for="p-image-file">Upload product image</label>
+                    <input id="p-image-file" type="file" accept="image/*" class="form-control form-control-sm">
+                    <div id="p-image-preview-wrap" class="d-flex align-items-center gap-2 mt-2 p-2 rounded border bg-light hidden">
+                      <img id="p-image-preview" src="" alt="Product preview" style="width:3.25rem;height:3.25rem;object-fit:cover;border-radius:0.5rem;">
+                      <div class="min-w-0 flex-grow-1">
+                        <p id="p-image-name" class="small mb-1 text-truncate fw-semibold-kx"></p>
+                        <button type="button" id="p-image-clear" class="btn btn-ghost btn-sm p-0">Remove image</button>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1176,24 +1101,22 @@
                         placeholder="0">
                     </div>
                   </div>
-                  <div class="field" style="margin-top: 0.75rem;">
+                  <div class="field mt-3">
                     <label for="p-actives">Key actives</label>
                     <input id="p-actives" name="actives" type="text" maxlength="300"
                       placeholder="e.g. Vitamin C, Niacinamide" autocomplete="off">
                   </div>
-                  <div class="field" style="margin-top: 0.75rem;">
+                  <div class="field mt-3">
                     <label for="p-description">Description</label>
-                    <textarea id="p-description" name="description" rows="3" maxlength="1000" class="form-control"
+                    <textarea id="p-description" name="description" rows="4" maxlength="1000" class="form-control"
                       placeholder="Product description"></textarea>
                   </div>
                 </div>
               </div>
-
               <p id="add-error" class="alert-box alert-danger hidden" role="alert"></p>
               <div class="form-actions">
                 <button id="add-btn" type="submit" class="btn btn-primary">Add product</button>
-                <span class="small text-soft-muted">Saves to <span
-                    class="font-monospace">backend/data/products.json</span>.</span>
+                <span class="small text-soft-muted">Saves to <span class="font-monospace">backend/data/products.json</span>.</span>
               </div>
             </form>
           </div>
@@ -1202,19 +1125,15 @@
             <div class="toolbar">
               <div>
                 <p class="toolbar-title">Order queue</p>
-                <p class="toolbar-hint">Change the status to keep fulfillment moving. Each change is written
-                  immediately.</p>
+                <p class="toolbar-hint">Inspect full order details or mark orders as Confirmed or Cancelled.</p>
               </div>
               <button id="orders-refresh-btn" type="button" class="btn btn-outline btn-sm">Refresh orders</button>
             </div>
-
             <div id="orders-list" class="orders-list" aria-live="polite"></div>
-
             <div id="orders-empty" class="panel-card empty-state hidden">
-              <p class="empty-title">No orders yet</p>
-              <p class="empty-text">Orders placed on the storefront will appear here.</p>
+              <p class="fw-semibold-kx mb-1">No orders yet</p>
+              <p class="small mb-0">Orders placed on the storefront will appear here.</p>
             </div>
-
             <div id="orders-error" class="alert-box alert-danger hidden" role="alert"></div>
           </div>
         </section>
@@ -1222,12 +1141,35 @@
     </div>
   </div>
 
+  <!-- Order Detail Modal -->
+  <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-labelledby="orderDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius: 1rem;">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="orderDetailTitle">Order details</h2>
+            <p class="small text-soft-muted mb-0" id="orderDetailMeta"></p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="orderDetailBody"></div>
+        <div class="modal-footer justify-content-between flex-wrap gap-2">
+          <div class="order-decision-group" id="orderDetailActions"></div>
+          <button type="button" class="btn btn-outline btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     "use strict";
 
     const TOKEN_KEY = "kodex-admin-token";
+    const CUSTOM_PASSCODE_KEY = "kodex-custom-admin-passcode";
+    const DEFAULT_CUSTOM_PASSCODE = "kodex1234";
     const LOW_STOCK_THRESHOLD = 5;
 
     const products = [];
@@ -1238,18 +1180,14 @@
     })();
     let loaded = false;
     const dirtyIds = new Set();
-    const storageAvailable = (() => {
-      try {
-        const probe = "__kodex_admin_probe__";
-        localStorage.setItem(probe, "1");
-        localStorage.removeItem(probe);
-        return true;
-      } catch {
-        return false;
-      }
-    })();
+    const editingIds = new Set();
+    const pendingCardImages = new Map();
+    let uploadedImageDataUrl = "";
+    let activeDetailOrderId = null;
 
     const $ = (id) => document.getElementById(id);
+    const detailModalEl = $("orderDetailModal");
+    const detailModal = detailModalEl && window.bootstrap ? new window.bootstrap.Modal(detailModalEl) : null;
 
     const loginCard = $("login-card");
     const panel = $("panel");
@@ -1258,13 +1196,17 @@
     const rememberMe = $("remember-me");
     const loginError = $("login-error");
     const loginBtn = $("login-btn");
+    const toggleSetupBtn = $("toggle-setup-btn");
+    const setupPasscodeForm = $("setup-passcode-form");
+    const newCustomPasscode = $("new-custom-passcode");
+    const confirmCustomPasscode = $("confirm-custom-passcode");
+    const setupError = $("setup-error");
     const productsView = $("products-view");
     const addView = $("add-view");
     const ordersView = $("orders-view");
     const productsList = $("products-list");
     const productsEmpty = $("products-empty");
     const productsError = $("products-error");
-    const productsFooter = $("products-footer");
     const ordersList = $("orders-list");
     const ordersEmpty = $("orders-empty");
     const ordersError = $("orders-error");
@@ -1277,9 +1219,13 @@
     const addProductForm = $("add-product-form");
     const addBtn = $("add-btn");
     const addError = $("add-error");
+    const pImageFile = $("p-image-file");
+    const pImagePreviewWrap = $("p-image-preview-wrap");
+    const pImagePreview = $("p-image-preview");
+    const pImageName = $("p-image-name");
+    const pImageClear = $("p-image-clear");
     const ordersBadge = $("orders-badge");
     const ordersBadge2 = $("orders-badge-2");
-    const saveBtn = $("save-btn");
     const clearChangesBtn = $("clear-changes-btn");
     const refreshBtn = $("refresh-btn");
     const ordersRefreshBtn = $("orders-refresh-btn");
@@ -1300,9 +1246,30 @@
       .replace(/'/g, "&#39;");
 
     const safeImgSrc = (value) => {
-      const raw = String(value || "").replace(/^\/+/, "");
-      if (!/^[a-zA-Z0-9._/-]+$/.test(raw)) return "";
-      return "/" + raw;
+      const raw = String(value || "").trim();
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(raw)) return raw;
+      if (/^https?:\/\//i.test(raw)) return raw;
+      const cleaned = raw.replace(/^\/+/, "");
+      if (!/^[a-zA-Z0-9._/-]+$/.test(cleaned)) return "";
+      return "/" + cleaned;
+    };
+
+    const parseMaybeJson = (value) => {
+      if (!value) return null;
+      if (typeof value === "object") return value;
+      if (typeof value === "string") {
+        try { return JSON.parse(value); } catch { return null; }
+      }
+      return null;
+    };
+
+    const getCustomPasscode = () => {
+      try { return localStorage.getItem(CUSTOM_PASSCODE_KEY) || DEFAULT_CUSTOM_PASSCODE; }
+      catch { return DEFAULT_CUSTOM_PASSCODE; }
+    };
+
+    const setCustomPasscode = (code) => {
+      try { localStorage.setItem(CUSTOM_PASSCODE_KEY, code); } catch { }
     };
 
     const showToast = (msg, isError) => {
@@ -1330,11 +1297,6 @@
       }
     };
 
-    const localStorageUser = () => {
-      try { return localStorage.getItem(TOKEN_KEY) !== null; }
-      catch { return false; }
-    };
-
     function clearStoredToken() {
       try { sessionStorage.removeItem(TOKEN_KEY); } catch { }
       try { localStorage.removeItem(TOKEN_KEY); } catch { }
@@ -1346,23 +1308,25 @@
       products.length = 0;
       orders = [];
       dirtyIds.clear();
+      editingIds.clear();
+      pendingCardImages.clear();
       loaded = false;
-      loginError.classList.add("hidden");
       passcodeInput.value = "";
       panel.classList.add("hidden");
       loginCard.classList.remove("hidden");
       logoutBtns.forEach((b) => b.classList.add("hidden"));
       setError(loginError, message);
       clearChangesBtn.classList.add("hidden");
-      productsFooter.classList.add("hidden");
     }
 
     async function api(path, options = {}) {
       const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-      if (adminToken) headers["X-Admin-Token"] = adminToken;
+      if (adminToken && adminToken !== "local-custom-session") {
+        headers["X-Admin-Token"] = adminToken;
+      }
       const res = await fetch(path, { ...options, headers });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 401 && adminToken) {
+      if (res.status === 401 && adminToken && adminToken !== "local-custom-session") {
         forceLogout("Session expired or invalid. Please log in again.");
         throw new Error(data.error || "Unauthorized");
       }
@@ -1383,7 +1347,6 @@
       $("stat-products-note").textContent = loaded ? "loaded from backend" : "not loaded yet";
       $("stat-stock").textContent = totalStock.toLocaleString("en-US");
       $("stat-low").textContent = lowCount;
-      $("stat-low-note").textContent = `threshold: ${LOW_STOCK_THRESHOLD} or fewer units`;
       $("stat-orders").textContent = orders.length;
       const badgeText = String(orders.length);
       ordersBadge.textContent = badgeText;
@@ -1393,52 +1356,65 @@
       $("stat-orders-note").textContent = loaded ? "including the sample order" : "not loaded yet";
     }
 
-    function thumbMarkup(p) {
-      const src = safeImgSrc(p.image);
-      if (!src) {
-        return `<span class="product-thumb is-placeholder" role="img" aria-label="No image provided">No image</span>`;
-      }
+    function thumbMarkup(imgSrc) {
+      const src = safeImgSrc(imgSrc);
+      if (!src) return `<span class="product-thumb is-placeholder">No image</span>`;
       return `<img class="product-thumb" src="${esc(src)}" alt="" loading="lazy" width="52" height="52" data-fallback="1">`;
     }
 
     function productsRowMarkup(p) {
-      const stock = toInt(p.stock);
-      const state = stockState(stock);
-      const isDirty = dirtyIds.has(Number(p.id));
-      const category = esc(p.category || "—");
-      const concern = esc(p.concern || "—");
+      const id = Number(p.id);
+      const state = stockState(toInt(p.stock));
+      const isEditing = editingIds.has(id);
+      const previewImage = pendingCardImages.has(id) ? pendingCardImages.get(id) : p.image;
       return `
-        <article class="product-card${isDirty ? " is-dirty" : ""}" data-product-card="${esc(p.id)}">
+        <article class="product-card" data-product-card="${esc(p.id)}">
           <div class="product-card-top">
-            ${thumbMarkup(p)}
-            <div class="product-head">
-              <h2 class="product-title">${esc(p.name)}</h2>
-              ${p.mmName ? `<p class="product-mm">${esc(p.mmName)}</p>` : ""}
+            ${thumbMarkup(previewImage)}
+            <div class="min-w-0 flex-grow-1">
+              ${isEditing ? `
+                <div class="d-flex flex-column gap-2">
+                  <div class="field">
+                    <label for="name-${esc(p.id)}">Product Name (EN)</label>
+                    <input id="name-${esc(p.id)}" type="text" value="${esc(p.name)}" data-id="${esc(p.id)}" data-kind="name">
+                  </div>
+                  <div class="field">
+                    <label for="mmName-${esc(p.id)}">Product Name (MM)</label>
+                    <input id="mmName-${esc(p.id)}" type="text" value="${esc(p.mmName || "")}" data-id="${esc(p.id)}" data-kind="mmName">
+                  </div>
+                  <div class="field">
+                    <label for="img-file-${esc(p.id)}">Change Image</label>
+                    <input id="img-file-${esc(p.id)}" type="file" accept="image/*" class="form-control form-control-sm" data-id="${esc(p.id)}" data-kind="image-file">
+                  </div>
+                </div>
+              ` : `
+                <h2 class="product-title">${esc(p.name)}</h2>
+                ${p.mmName ? `<p class="product-mm">${esc(p.mmName)}</p>` : ""}
+              `}
               <div class="product-meta">
-                <span>#${esc(p.id)}</span>
-                <span class="dot" aria-hidden="true">•</span>
-                <span>${category}</span>
-                <span class="dot" aria-hidden="true">•</span>
-                <span>${concern}</span>
+                <span>${esc(p.category || "—")}</span>
+                <span>•</span>
+                <span>${esc(p.concern || "—")}</span>
                 <span class="stock-badge ${state.cls}">${state.label}</span>
               </div>
             </div>
           </div>
-
           <div class="field-grid">
             <div class="field">
               <label for="price-${esc(p.id)}">Price (MMK)</label>
-              <input id="price-${esc(p.id)}" type="number" min="0" step="100" inputmode="numeric" value="${esc(p.price)}" data-id="${esc(p.id)}" data-kind="price">
+              <input id="price-${esc(p.id)}" type="number" min="0" step="100" value="${esc(p.price)}" data-id="${esc(p.id)}" data-kind="price" ${isEditing ? "" : "disabled"}>
             </div>
             <div class="field">
               <label for="stock-${esc(p.id)}">Stock</label>
-              <input id="stock-${esc(p.id)}" type="number" min="0" step="1" inputmode="numeric" value="${esc(p.stock)}" data-id="${esc(p.id)}" data-kind="stock">
+              <input id="stock-${esc(p.id)}" type="number" min="0" step="1" value="${esc(p.stock)}" data-id="${esc(p.id)}" data-kind="stock" ${isEditing ? "" : "disabled"}>
             </div>
           </div>
-
           <div class="card-footer">
-            <span class="card-price">${fmt(p.price)} <span class="unit">/ unit</span></span>
-            <button type="button" class="btn btn-ghost btn-sm js-card-reset" data-id="${esc(p.id)}">Reset</button>
+            <span class="fw-bold">${fmt(p.price)} <span class="small text-soft-muted fw-normal">/ unit</span></span>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline btn-sm js-card-edit" data-id="${esc(p.id)}">${isEditing ? "Cancel" : "Edit"}</button>
+              <button type="button" class="btn btn-primary btn-sm js-card-save" data-id="${esc(p.id)}" ${isEditing ? "" : "disabled"}>Save</button>
+            </div>
           </div>
         </article>`;
     }
@@ -1449,8 +1425,6 @@
           const placeholder = document.createElement("span");
           placeholder.className = "product-thumb is-placeholder";
           placeholder.textContent = "No image";
-          placeholder.setAttribute("role", "img");
-          placeholder.setAttribute("aria-label", "No image provided");
           img.replaceWith(placeholder);
         }, { once: true });
       });
@@ -1462,46 +1436,194 @@
       bindImageFallbacks();
       productsEmpty.classList.toggle("hidden", products.length > 0);
       productsError.classList.add("hidden");
-      updateDirtyUI();
+      clearChangesBtn.classList.toggle("hidden", dirtyIds.size === 0);
     }
 
-    function updateDirtyUI() {
-      const hasDirty = dirtyIds.size > 0;
-      clearChangesBtn.classList.toggle("hidden", !hasDirty);
-      saveBtn.disabled = !hasDirty || !loaded;
-      saveBtn.textContent = hasDirty ? `Save changes (${dirtyIds.size})` : "Save changes";
-      productsFooter.classList.toggle("hidden", !loaded);
-      productsList.querySelectorAll(".product-card").forEach((card) => {
-        const id = Number(card.dataset.productCard);
-        card.classList.toggle("is-dirty", dirtyIds.has(id));
-      });
-      productsList.querySelectorAll("input[data-id]").forEach((input) => {
-        const id = Number(input.dataset.id);
-        const isDirty = dirtyIds.has(id);
-        input.classList.toggle("is-dirty", isDirty);
-        input.setAttribute("aria-invalid", isDirty ? "true" : "false");
-      });
+    function statusClassName(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "confirmed") return "status-confirmed";
+      if (s === "cancelled") return "status-cancelled";
+      return "status-pending";
     }
 
-    function collectUpdates() {
-      const byId = new Map();
-      productsList.querySelectorAll("input[data-id]").forEach((input) => {
-        const id = Number(input.dataset.id);
-        const kind = input.dataset.kind;
-        const value = Math.max(0, toInt(input.value));
-        if (!Number.isInteger(id) || id <= 0) return;
-        const current = byId.get(id) || { id, price: null, stock: null };
-        if (kind === "price") current.price = value;
-        if (kind === "stock") current.stock = value;
-        byId.set(id, current);
-      });
-      const updates = [];
-      for (const item of byId.values()) {
-        const product = products.find((p) => Number(p.id) === item.id);
-        if (!product) continue;
-        if (toInt(product.price) !== item.price || toInt(product.stock) !== item.stock) updates.push(item);
+    function decisionButtonsMarkup(order) {
+      const status = String(order.status || "Pending");
+      const isConfirmed = status === "Confirmed";
+      const isCancelled = status === "Cancelled";
+      return `
+        <div class="order-decision-group">
+          <button type="button" class="btn-decision btn-confirm${isConfirmed ? " is-active" : ""}"
+            data-order-id="${esc(order.id)}" data-next-status="Confirmed" aria-pressed="${isConfirmed}">
+            Confirmed
+          </button>
+          <button type="button" class="btn-decision btn-cancel${isCancelled ? " is-active" : ""}"
+            data-order-id="${esc(order.id)}" data-next-status="Cancelled" aria-pressed="${isCancelled}">
+            Cancelled
+          </button>
+        </div>
+      `;
+    }
+
+    function orderCardMarkup(order) {
+      const status = String(order.status || "Pending");
+      const pillClass = status === "Confirmed" ? "is-confirmed" : status === "Cancelled" ? "is-cancelled" : "";
+      const parsedItems = Array.isArray(order.items) ? order.items : (parseMaybeJson(order.items) || []);
+      const items = parsedItems.map((item) =>
+        `<span class="line">${esc(item.name)} × ${toInt(item.qty)}</span>`
+      ).join("");
+      const date = order.createdAt ? new Date(order.createdAt).toLocaleString() : "Unknown date";
+      const typeLabel = order.orderType === "other" ? "သူများအတွက်" : "ကိုယ့်အတွက်";
+      return `
+        <article class="order-card ${statusClassName(status)}" data-order-card="${esc(order.id)}">
+          <div class="order-head">
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <p class="order-id">Order ${esc(order.id)}</p>
+                <span class="order-status-pill ${pillClass}">${esc(status)}</span>
+              </div>
+              <p class="order-customer">${esc(order.customerName || "Unknown customer")}</p>
+              <p class="order-contact">${esc(order.phone || "—")} · ${esc(typeLabel)}</p>
+              <p class="order-address">${esc(order.address || "—")} · ${esc(order.payment || "—")}</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline btn-sm js-order-detail" data-order-id="${esc(order.id)}">
+                Details
+              </button>
+              ${decisionButtonsMarkup(order)}
+            </div>
+          </div>
+          <div class="order-items">${items || `<span class="text-soft-muted">No line items</span>`}</div>
+          <div class="order-foot">
+            <span class="order-total">${fmt(order.total)}</span>
+            <span class="order-date">${esc(date)}</span>
+          </div>
+        </article>`;
+    }
+
+    function openOrderDetailModal(orderId) {
+      const order = orders.find((o) => String(o.id) === String(orderId));
+      if (!order) return;
+      activeDetailOrderId = order.id;
+
+      const status = String(order.status || "Pending");
+      const pillClass = status === "Confirmed" ? "is-confirmed" : status === "Cancelled" ? "is-cancelled" : "";
+      const isOther = order.orderType === "other";
+      const orderTypeLabel = isOther ? "သူများအတွက်" : "ကိုယ့်အတွက်";
+      const recipient = parseMaybeJson(order.recipient) || {};
+
+      const parsedItems = Array.isArray(order.items) ? order.items : (parseMaybeJson(order.items) || []);
+      let subtotal = 0;
+      const rowsHtml = parsedItems.length
+        ? parsedItems.map((item) => {
+            const qty = toInt(item.qty);
+            const price = toInt(item.price);
+            const lineTotal = price ? qty * price : 0;
+            subtotal += lineTotal;
+            return `
+              <tr>
+                <td>${esc(item.name)}</td>
+                <td class="text-end">${qty}</td>
+                <td class="text-end">${price ? fmt(price) : "—"}</td>
+                <td class="text-end">${lineTotal ? fmt(lineTotal) : "—"}</td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="4" class="text-center text-soft-muted">No items listed</td></tr>`;
+
+      const deliveryFee = toInt(order.deliveryFee);
+      const totalAmount = toInt(order.total) || (subtotal + deliveryFee);
+
+      const paymentMethod = String(order.payment || "—");
+      const isWallet = paymentMethod === "KPay" || paymentMethod === "Wave";
+      const walletAccName = order.walletAccountName || order.paymentDetails?.accountName || "";
+      const walletPhone = order.walletPhone || order.paymentDetails?.accountPhone || "";
+      const slipSrc = safeImgSrc(
+        order.paymentSlip || order.slip || order.receipt || order.paymentDetails?.slipPreview || ""
+      );
+
+      const recipientRows = isOther ? `
+        <tr><th>လက်ခံသူနာမည်</th><td>${esc(recipient.name || order.recipientName || "—")}</td></tr>
+        <tr><th>လက်ခံသူ၏လိပ်စာ</th><td>${esc(recipient.contact || order.recipientContact || "—")}</td></tr>
+        <tr><th>လက်ခံသူ၏နေရပ်လိပ်စာ</th><td>${esc(recipient.address || order.recipientAddress || order.address || "—")}</td></tr>
+      ` : `
+        <tr><th>နေရပ်လိပ်စာ</th><td>${esc(order.address || "—")}</td></tr>
+      `;
+
+      const walletRows = isWallet ? `
+        <tr><th>${esc(paymentMethod)} Acc အမည်</th><td>${esc(walletAccName || "—")}</td></tr>
+        <tr><th>${esc(paymentMethod)} ဖုန်းနံပါတ်</th><td>${esc(walletPhone || "—")}</td></tr>
+      ` : "";
+
+      $("orderDetailTitle").textContent = `Order ${order.id}`;
+      $("orderDetailMeta").innerHTML = `Placed ${esc(order.createdAt ? new Date(order.createdAt).toLocaleString() : "Unknown date")} · <span class="order-status-pill ${pillClass}">${esc(status)}</span>`;
+      $("orderDetailBody").innerHTML = `
+        <table class="table table-sm detail-table mb-3">
+          <tbody>
+            <tr><th>အမျိုးအစား</th><td>${esc(orderTypeLabel)}</td></tr>
+            <tr><th>အမည်</th><td>${esc(order.customerName || "—")}</td></tr>
+            <tr><th>ဖုန်းနံပါတ်</th><td>${esc(order.phone || "—")}</td></tr>
+            ${recipientRows}
+            <tr><th>မှတ်ချက်</th><td>${esc(order.note || "—")}</td></tr>
+            <tr><th>ငွေပေးချေမှုအပိုင်း</th><td>${esc(paymentMethod)}</td></tr>
+            ${walletRows}
+          </tbody>
+        </table>
+        <h3 class="h6 fw-semibold-kx mb-2">${isOther ? "အော်ဒါအချက်အလက်" : "မှာယူမှုအချက်အလက်"}</h3>
+        <div class="table-responsive">
+          <table class="table table-sm detail-table mb-2">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Qty</th>
+                <th class="text-end">Unit</th>
+                <th class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-1">
+          <p class="small mb-0 text-muted-kx">ပို့ဆောင်ခ: ${fmt(deliveryFee)}</p>
+          <p class="fw-bold mb-0">စုစုပေါင်းပမာဏ: ${fmt(totalAmount)}</p>
+        </div>
+        ${isWallet && slipSrc ? `
+          <div class="mt-3">
+            <p class="small fw-semibold-kx mb-1">${esc(paymentMethod)} စလစ်</p>
+            <img src="${esc(slipSrc)}" alt="Payment slip" class="img-fluid rounded border" style="max-height:240px;">
+          </div>` : ""}
+      `;
+
+      $("orderDetailActions").innerHTML = decisionButtonsMarkup(order);
+      if (detailModal) detailModal.show();
+    }
+
+    async function updateOrderStatus(orderId, nextStatus, sourceBtn) {
+      const card = ordersList.querySelector(`[data-order-card="${CSS.escape(String(orderId))}"]`);
+      const groupBtns = [
+        ...(card ? card.querySelectorAll(".btn-decision") : []),
+        ...($("orderDetailActions") ? $("orderDetailActions").querySelectorAll(".btn-decision") : [])
+      ];
+      groupBtns.forEach((b) => { b.disabled = true; });
+      if (sourceBtn) setBusy(sourceBtn, true, "Saving...");
+
+      try {
+        const data = await api(`/api/orders/${encodeURIComponent(orderId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus })
+        });
+        const idx = orders.findIndex((o) => String(o.id) === String(orderId));
+        if (idx >= 0) {
+          orders[idx] = data.order ? data.order : { ...orders[idx], status: nextStatus };
+        }
+        renderOrders();
+        if (activeDetailOrderId === orderId && detailModalEl?.classList.contains("show")) {
+          openOrderDetailModal(orderId);
+        }
+        showToast(`Order ${orderId} → ${nextStatus}`);
+      } catch (err) {
+        showToast(err.message, true);
+        groupBtns.forEach((b) => { b.disabled = false; });
+        if (sourceBtn) setBusy(sourceBtn, false);
       }
-      return updates;
     }
 
     function renderOrders() {
@@ -1509,64 +1631,25 @@
       ordersList.innerHTML = orders.map(orderCardMarkup).join("");
       ordersEmpty.classList.toggle("hidden", orders.length > 0);
       ordersError.classList.add("hidden");
-      ordersList.querySelectorAll("select[data-order-id]").forEach((select) => {
-        select.addEventListener("change", async () => {
-          const id = select.dataset.orderId;
-          const nextStatus = select.value;
-          select.disabled = true;
-          try {
-            const data = await api(`/api/orders/${encodeURIComponent(id)}`, {
-              method: "PATCH",
-              body: JSON.stringify({ status: nextStatus })
-            });
-            const index = orders.findIndex((o) => o.id === id);
-            if (index >= 0 && data.order) orders[index] = data.order;
-            renderOrders();
-            showToast(`Order ${id} → ${nextStatus}`);
-          } catch (err) {
-            showToast(err.message, true);
-            select.disabled = false;
-            try {
-              orders = await api("/api/orders");
-              renderOrders();
-            } catch (reloadErr) {
-              showToast(reloadErr.message, true);
-            }
-          }
-        });
-      });
     }
 
-    function orderCardMarkup(order) {
-      const items = (order.items || []).map((item) => {
-        const name = esc(item.name);
-        const qty = toInt(item.qty);
-        return `<span class="line">${name} × ${qty}</span>`;
-      }).join("");
-      const date = order.createdAt ? new Date(order.createdAt).toLocaleString() : "Unknown date";
-      const total = fmt(order.total);
-      return `
-        <article class="order-card">
-          <div class="order-head">
-            <div>
-              <p class="order-id">Order ${esc(order.id)}</p>
-              <p class="order-customer">${esc(order.customerName)}</p>
-              <p class="order-contact">${esc(order.phone)}</p>
-              <p class="order-address">${esc(order.address)} · ${esc(order.payment)}</p>
-            </div>
-            <select class="select-status" data-order-id="${esc(order.id)}" aria-label="Status for order ${esc(order.id)}">
-              ${["Pending", "Confirmed", "Delivered", "Cancelled"].map((status) =>
-        `<option value="${status}"${order.status === status ? " selected" : ""}>${status}</option>`
-      ).join("")}
-            </select>
-          </div>
-          <div class="order-items">${items}</div>
-          <div class="order-foot">
-            <span class="order-total">${total}</span>
-            <span class="order-date">${esc(date)}</span>
-          </div>
-        </article>`;
-    }
+    ordersList.addEventListener("click", (event) => {
+      const detailBtn = event.target.closest(".js-order-detail");
+      if (detailBtn) {
+        openOrderDetailModal(detailBtn.dataset.orderId);
+        return;
+      }
+      const decisionBtn = event.target.closest(".btn-decision");
+      if (decisionBtn) {
+        updateOrderStatus(decisionBtn.dataset.orderId, decisionBtn.dataset.nextStatus, decisionBtn);
+      }
+    });
+
+    $("orderDetailActions").addEventListener("click", (event) => {
+      const decisionBtn = event.target.closest(".btn-decision");
+      if (!decisionBtn) return;
+      updateOrderStatus(decisionBtn.dataset.orderId, decisionBtn.dataset.nextStatus, decisionBtn);
+    });
 
     async function loadAll() {
       const [p, o] = await Promise.all([api("/api/products"), api("/api/orders")]);
@@ -1575,6 +1658,8 @@
       orders = Array.isArray(o) ? o : [];
       loaded = true;
       dirtyIds.clear();
+      editingIds.clear();
+      pendingCardImages.clear();
       renderProducts();
       renderOrders();
     }
@@ -1583,8 +1668,6 @@
       loginCard.classList.add("hidden");
       panel.classList.remove("hidden");
       logoutBtns.forEach((b) => b.classList.remove("hidden"));
-      $("page-title").textContent = "Products & stock";
-      $("page-subtitle").textContent = "Update prices and inventory, then save the changes to the backend.";
       try {
         await loadAll();
       } catch (err) {
@@ -1607,63 +1690,74 @@
       productsView.classList.toggle("hidden", !isProducts);
       addView.classList.toggle("hidden", !isAdd);
       ordersView.classList.toggle("hidden", !isOrders);
-      if (isProducts && loaded) productsFooter.classList.remove("hidden");
 
-      tabProducts.classList.toggle("active", isProducts);
-      tabAdd.classList.toggle("active", isAdd);
-      tabOrders.classList.toggle("active", isOrders);
-      tabProducts.setAttribute("aria-selected", String(isProducts));
-      tabAdd.setAttribute("aria-selected", String(isAdd));
-      tabOrders.setAttribute("aria-selected", String(isOrders));
-      navProducts.classList.toggle("active", isProducts);
-      navAdd.classList.toggle("active", isAdd);
-      navOrders.classList.toggle("active", isOrders);
+      [tabProducts, navProducts].forEach((b) => b.classList.toggle("active", isProducts));
+      [tabAdd, navAdd].forEach((b) => b.classList.toggle("active", isAdd));
+      [tabOrders, navOrders].forEach((b) => b.classList.toggle("active", isOrders));
 
       if (isProducts) {
         $("page-title").textContent = "Products & stock";
-        $("page-subtitle").textContent = "Update prices and inventory, then save the changes to the backend.";
+        $("page-subtitle").textContent = "Click Edit on a card to update name, image, price and stock, then click Save.";
       } else if (isAdd) {
         $("page-title").textContent = "Add product";
         $("page-subtitle").textContent = "Create a new product. It appears in the storefront as soon as it is saved.";
       } else {
         $("page-title").textContent = "Orders";
-        $("page-subtitle").textContent = "Review new orders and update their status as you fulfill them.";
+        $("page-subtitle").textContent = "Inspect order details and mark orders as Confirmed or Cancelled.";
       }
     }
+
+    toggleSetupBtn.addEventListener("click", () => {
+      setupPasscodeForm.classList.toggle("hidden");
+      setError(setupError, "");
+    });
+
+    setupPasscodeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      setError(setupError, "");
+      const code = newCustomPasscode.value.trim();
+      const confirm = confirmCustomPasscode.value.trim();
+      if (code.length < 4) return setError(setupError, "Passcode must be at least 4 characters.");
+      if (code !== confirm) return setError(setupError, "Passcodes do not match.");
+      setCustomPasscode(code);
+      setupPasscodeForm.reset();
+      setupPasscodeForm.classList.add("hidden");
+      showToast("Custom passcode saved.");
+    });
 
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       setError(loginError, "");
-      loginCard.classList.remove("hidden");
-      logoutBtns.forEach((b) => b.classList.add("hidden"));
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Checking...";
+      setBusy(loginBtn, true, "Checking...");
       try {
         const entered = passcodeInput.value;
+        if (entered === getCustomPasscode()) {
+          adminToken = "local-custom-session";
+          clearStoredToken();
+          try { (rememberMe.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, adminToken); } catch { }
+          await showPanel();
+          showToast("Admin unlocked.");
+          return;
+        }
         const data = await fetch("/api/admin/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ passcode: entered })
         }).then(async (res) => {
           const body = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(body.error || "Login failed");
+          if (!res.ok) throw new Error(body.error || "Wrong passcode.");
           return body;
         });
         adminToken = data.token || "";
         if (!adminToken) throw new Error("Login failed: missing token.");
         clearStoredToken();
-        try {
-          (rememberMe.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, adminToken);
-        } catch {
-          // Storage blocked; session remains in memory.
-        }
+        try { (rememberMe.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, adminToken); } catch { }
         await showPanel();
         showToast("Admin unlocked.");
       } catch (err) {
         setError(loginError, err.message || "Wrong passcode.");
       } finally {
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Unlock admin";
+        setBusy(loginBtn, false);
       }
     });
 
@@ -1671,26 +1765,20 @@
       const token = adminToken;
       forceLogout();
       try {
-        if (token) {
+        if (token && token !== "local-custom-session") {
           await fetch("/api/admin/logout", {
             method: "POST",
             headers: { "X-Admin-Token": token, "Content-Type": "application/json" }
           });
         }
-      } catch {
-        // Local session is cleared either way.
-      }
+      } catch { }
       showToast("Logged out.");
     }
 
     logoutBtns.forEach((btn) => btn.addEventListener("click", logout));
-
-    [$("tab-products"), $("nav-products")].forEach((btn) => btn.addEventListener("click", () => setTab("products")));
-    [$("tab-add"), $("nav-add")].forEach((btn) => btn.addEventListener("click", () => {
-      setError(addError, "");
-      setTab("add");
-    }));
-    [$("tab-orders"), $("nav-orders")].forEach((btn) => btn.addEventListener("click", async () => {
+    [tabProducts, navProducts].forEach((b) => b.addEventListener("click", () => setTab("products")));
+    [tabAdd, navAdd].forEach((b) => b.addEventListener("click", () => { setError(addError, ""); setTab("add"); }));
+    [tabOrders, navOrders].forEach((b) => b.addEventListener("click", async () => {
       setTab("orders");
       try {
         orders = await api("/api/orders");
@@ -1704,95 +1792,117 @@
 
     refreshBtn.addEventListener("click", async () => {
       setBusy(refreshBtn, true, "Refreshing...");
-      try {
-        await loadAll();
-        showToast("Refreshed.");
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        setBusy(refreshBtn, false);
-      }
+      try { await loadAll(); showToast("Refreshed."); }
+      catch (err) { showToast(err.message, true); }
+      finally { setBusy(refreshBtn, false); }
     });
 
     ordersRefreshBtn.addEventListener("click", async () => {
       setBusy(ordersRefreshBtn, true, "Refreshing...");
-      try {
-        orders = await api("/api/orders");
-        loaded = true;
-        renderOrders();
-        showToast("Orders refreshed.");
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        setBusy(ordersRefreshBtn, false);
-      }
+      try { orders = await api("/api/orders"); loaded = true; renderOrders(); showToast("Orders refreshed."); }
+      catch (err) { showToast(err.message, true); }
+      finally { setBusy(ordersRefreshBtn, false); }
     });
 
     clearChangesBtn.addEventListener("click", () => {
       dirtyIds.clear();
-      productsList.querySelectorAll("input[data-id]").forEach((input) => {
-        const product = products.find((p) => Number(p.id) === Number(input.dataset.id));
-        if (!product) return;
-        input.value = input.dataset.kind === "price" ? product.price : product.stock;
-      });
-      updateDirtyUI();
+      editingIds.clear();
+      pendingCardImages.clear();
+      renderProducts();
       showToast("Changes discarded.");
     });
 
     productsList.addEventListener("input", (event) => {
       const input = event.target;
-      if (!input.matches("input[data-id]")) return;
+      if (!input.matches("input[data-id]") || input.dataset.kind === "image-file") return;
+      dirtyIds.add(Number(input.dataset.id));
+      clearChangesBtn.classList.toggle("hidden", dirtyIds.size === 0);
+    });
+
+    productsList.addEventListener("change", (event) => {
+      const input = event.target;
+      if (!input.matches("input[data-kind='image-file']")) return;
       const id = Number(input.dataset.id);
-      const product = products.find((p) => Number(p.id) === id);
-      if (!product) return;
-      const priceEl = productsList.querySelector(`input[data-id="${id}"][data-kind="price"]`);
-      const stockEl = productsList.querySelector(`input[data-id="${id}"][data-kind="stock"]`);
-      const curPrice = priceEl ? Math.max(0, toInt(priceEl.value)) : toInt(product.price);
-      const curStock = stockEl ? Math.max(0, toInt(stockEl.value)) : toInt(product.stock);
-      if (curPrice === toInt(product.price) && curStock === toInt(product.stock)) {
-        dirtyIds.delete(id);
-      } else {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        pendingCardImages.set(id, dataUrl);
         dirtyIds.add(id);
-      }
-      updateDirtyUI();
+        renderProducts();
+      };
+      reader.readAsDataURL(file);
     });
 
-    productsList.addEventListener("click", (event) => {
-      const reset = event.target.closest(".js-card-reset");
-      if (!reset) return;
-      const id = Number(reset.dataset.id);
-      const product = products.find((p) => Number(p.id) === id);
-      if (!product) return;
-      const priceInput = productsList.querySelector(`input[data-id="${id}"][data-kind="price"]`);
-      const stockInput = productsList.querySelector(`input[data-id="${id}"][data-kind="stock"]`);
-      if (priceInput) priceInput.value = product.price;
-      if (stockInput) stockInput.value = product.stock;
-      dirtyIds.delete(id);
-      updateDirtyUI();
-    });
-
-    saveBtn.addEventListener("click", async () => {
-      const updates = collectUpdates();
-      if (!updates.length) {
-        dirtyIds.clear();
-        updateDirtyUI();
-        showToast("No changes to save.");
+    productsList.addEventListener("click", async (event) => {
+      const editBtn = event.target.closest(".js-card-edit");
+      if (editBtn) {
+        const id = Number(editBtn.dataset.id);
+        if (editingIds.has(id)) {
+          editingIds.delete(id);
+          dirtyIds.delete(id);
+          pendingCardImages.delete(id);
+        } else {
+          editingIds.add(id);
+        }
+        renderProducts();
         return;
       }
-      setBusy(saveBtn, true, "Saving...");
-      try {
-        const data = await api("/api/products", { method: "PUT", body: JSON.stringify({ updates }) });
-        products.length = 0;
-        (Array.isArray(data.products) ? data.products : products).forEach((item) => products.push(item));
-        dirtyIds.clear();
-        renderProducts();
-        showToast("Saved.");
-      } catch (err) {
-        showToast(`Save failed: ${err.message}`, true);
-      } finally {
-        setBusy(saveBtn, false);
+
+      const saveCardBtn = event.target.closest(".js-card-save");
+      if (saveCardBtn) {
+        const id = Number(saveCardBtn.dataset.id);
+        const product = products.find((p) => Number(p.id) === id);
+        if (!product) return;
+        const name = productsList.querySelector(`input[data-id="${id}"][data-kind="name"]`)?.value.trim() || product.name;
+        const mmName = productsList.querySelector(`input[data-id="${id}"][data-kind="mmName"]`)?.value.trim() ?? (product.mmName || "");
+        const price = Math.max(0, toInt(productsList.querySelector(`input[data-id="${id}"][data-kind="price"]`)?.value ?? product.price));
+        const stock = Math.max(0, toInt(productsList.querySelector(`input[data-id="${id}"][data-kind="stock"]`)?.value ?? product.stock));
+        const image = pendingCardImages.has(id) ? pendingCardImages.get(id) : product.image;
+
+        setBusy(saveCardBtn, true, "Saving...");
+        try {
+          const data = await api("/api/products", {
+            method: "PUT",
+            body: JSON.stringify({ updates: [{ id, name, mmName, price, stock, image }] })
+          });
+          products.length = 0;
+          (Array.isArray(data.products) ? data.products : products).forEach((item) => products.push(item));
+          dirtyIds.delete(id);
+          editingIds.delete(id);
+          pendingCardImages.delete(id);
+          renderProducts();
+          showToast(`Saved ${name}.`);
+        } catch (err) {
+          showToast(`Save failed: ${err.message}`, true);
+          setBusy(saveCardBtn, false);
+        }
       }
     });
+
+    const resetImagePreview = () => {
+      uploadedImageDataUrl = "";
+      pImageFile.value = "";
+      pImagePreview.src = "";
+      pImageName.textContent = "";
+      pImagePreviewWrap.classList.add("hidden");
+    };
+
+    pImageFile.addEventListener("change", () => {
+      const file = pImageFile.files && pImageFile.files[0];
+      if (!file) return resetImagePreview();
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImageDataUrl = String(reader.result || "");
+        pImagePreview.src = uploadedImageDataUrl;
+        pImageName.textContent = file.name;
+        pImagePreviewWrap.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    pImageClear.addEventListener("click", resetImagePreview);
 
     addProductForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1802,26 +1912,13 @@
         mmName: $("p-mmName").value.trim(),
         category: $("p-category").value,
         concern: $("p-concern").value,
+        image: uploadedImageDataUrl,
         price: toInt($("p-price").value),
         stock: toInt($("p-stock").value),
         actives: $("p-actives").value.trim(),
         description: $("p-description").value.trim()
       };
-      if (!payload.name) {
-        setError(addError, "Name is required (at least 2 characters).");
-        $("p-name").focus();
-        return;
-      }
-      if (!Number.isInteger(payload.price) || payload.price < 0) {
-        setError(addError, "Price must be a whole number of 0 or more.");
-        $("p-price").focus();
-        return;
-      }
-      if (!Number.isInteger(payload.stock) || payload.stock < 0) {
-        setError(addError, "Stock must be a whole number of 0 or more.");
-        $("p-stock").focus();
-        return;
-      }
+      if (!payload.name) return setError(addError, "Name is required (at least 2 characters).");
       setBusy(addBtn, true, "Adding...");
       try {
         const data = await api("/api/products", { method: "POST", body: JSON.stringify(payload) });
@@ -1830,6 +1927,7 @@
         loaded = true;
         renderProducts();
         addProductForm.reset();
+        resetImagePreview();
         showToast("Product added.");
         setTab("products");
       } catch (err) {
@@ -1840,14 +1938,10 @@
     });
 
     if (adminToken) {
-      rememberMe.checked = localStorageUser();
       showPanel();
     } else {
       renderProducts();
       renderOrders();
-      if (!storageAvailable) {
-        showToast("Browser storage is blocked, so you will need to log in on each visit.", true);
-      }
     }
   </script>
 </body>

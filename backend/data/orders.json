@@ -2,7 +2,7 @@
   {
     "id": "ORD-SAMPLE0001",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "status": "Delivered",
+    "status": "Confirmed",
     "customerName": "Sample Customer",
     "phone": "09123456789",
     "address": "Yangon, Myanmar (sample order - safe to delete)",
