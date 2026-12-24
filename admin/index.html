@@ -1,534 +1,1507 @@
+cd ~/Documents/wah
+cat <<'EOF' > admin/index.html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-admin="true">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>KODEX Wash — Admin</title>
   <link rel="icon" href="data:,">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
   <style>
     :root {
       --kx-bg: #f4f7f4;
       --kx-surface: #ffffff;
+      --kx-cream: #faf8f5;
+      --kx-sand: #ebe5dc;
       --kx-text: #1f2e1f;
-      --kx-muted: #5f715f;
+      --kx-muted: #55684f;
+      --kx-soft-muted: #6f826d;
       --kx-accent: #2d422d;
       --kx-border: #e2e7e2;
+      --kx-border-strong: #cfd7cd;
+      --kx-danger: #b42318;
+      --kx-danger-bg: #fef3f2;
+      --kx-warning: #b45309;
+      --kx-warning-bg: #fffbeb;
+      --kx-success: #166534;
+      --kx-success-bg: #ecfdf3;
+      --kx-info: #0b5c6b;
+      --kx-info-bg: #e6f4f7;
+      --kx-shadow: 0 1px 2px rgba(31, 46, 31, 0.04), 0 8px 24px rgba(31, 46, 31, 0.05);
+      --kx-radius: 1rem;
+      --kx-radius-sm: 0.75rem;
     }
+
+    * { box-sizing: border-box; }
+
     body {
-      background: var(--kx-bg);
+      background:
+        radial-gradient(1200px 600px at 85% -10%, #e7eee6 0%, rgba(231, 238, 230, 0) 60%),
+        var(--kx-bg);
       color: var(--kx-text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
+
     .font-serif {
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Playfair Display", Georgia, "Noto Sans Myanmar", serif;
     }
-    .hidden {
-      display: none !important;
+
+    .hidden { display: none !important; }
+
+    .text-muted-kx { color: var(--kx-muted); }
+    .text-soft-muted { color: var(--kx-soft-muted); }
+    .font-semibold-kx { font-weight: 600; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--kx-border);
     }
-    .panel-card {
-      background: var(--kx-surface);
-      border: 1px solid var(--kx-border);
-      border-radius: 1rem;
-      box-shadow: 0 2px 10px rgba(31, 46, 31, 0.04);
+    .app-header .layout {
+      padding: 0 1.25rem;
+      max-width: 1400px;
     }
-    .stat-card {
-      background: var(--kx-surface);
-      border: 1px solid var(--kx-border);
-      border-radius: 0.9rem;
-      padding: 1rem 1.25rem;
+    .brand-mark {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--kx-text);
+      text-decoration: none;
     }
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--kx-muted);
-      margin-bottom: 0.25rem;
+    .brand-sub {
+      font-size: 0.625rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--kx-soft-muted);
+      margin-left: 0.45rem;
     }
-    .stat-value {
-      font-size: 1.5rem;
+
+    .layout {
+      display: grid;
+      grid-template-columns: 14.5rem 1fr;
+      gap: 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    @media (max-width: 991.98px) {
+      .layout { grid-template-columns: 1fr; padding: 1rem 1rem 2.5rem; gap: 1rem; }
+      .app-header .layout { padding: 0 1rem; }
+      .sidebar { position: static; align-self: stretch; flex-direction: column; gap: 0.75rem; }
+      .sidebar-nav { flex-direction: column; gap: 0.25rem; overflow-x: visible; width: 100%; }
+      .sidebar-panel { display: block !important; }
+    }
+    @media (max-width: 767.98px) {
+      .layout { padding: 0.75rem 0.875rem 2rem; }
+      .app-header .layout { padding: 0 0.875rem; }
+      .sidebar-nav { gap: 0.15rem; }
+      .sidebar-title { font-size: 0.6rem; }
+      .sidebar-tip { font-size: 0.75rem; }
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 5.5rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sidebar-panel {
+      background: var(--kx-surface);
+      border: 1px solid var(--kx-border);
+      border-radius: var(--kx-radius);
+      padding: 1rem;
+      box-shadow: var(--kx-shadow);
+    }
+    .sidebar-title {
+      font-size: 0.6875rem;
       font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--kx-soft-muted);
+      margin: 0 0 0.75rem;
+    }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+    .sidebar-nav .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 0.625rem;
+      background: transparent;
+      color: var(--kx-text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sidebar-nav .nav-btn:hover { background: var(--kx-cream); }
+    .sidebar-nav .nav-btn.active {
+      background: var(--kx-accent);
+      border-color: var(--kx-accent);
+      color: #faf8f5;
+      font-weight: 600;
+    }
+    .sidebar-nav .nav-btn .badge {
+      margin-left: auto;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      background: var(--kx-warning-bg);
+      color: var(--kx-warning);
+    }
+    .sidebar-nav .nav-btn.active .badge { background: rgba(250, 248, 245, 0.18); color: #faf8f5; }
+
+    .sidebar-tip {
+      font-size: 0.8125rem;
+      color: var(--kx-muted);
+      margin: 0;
+    }
+    .sidebar-tip strong { color: var(--kx-text); }
+
+    .sidebar-session {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .content { min-width: 0; }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .page-title {
+      font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+      line-height: 1.2;
       margin: 0;
       color: var(--kx-text);
     }
-    .btn-kx {
-      background: var(--kx-text);
-      color: #faf8f5;
-      border: 1px solid var(--kx-text);
-      border-radius: 999px;
-      padding: 0.55rem 1.25rem;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
+    .page-subtitle {
+      font-size: 0.9rem;
+      color: var(--kx-muted);
+      margin: 0.25rem 0 0;
+      max-width: 46ch;
     }
-    .btn-kx:hover { opacity: 0.92; }
-    .btn-kx-outline {
-      background: transparent;
-      color: var(--kx-text);
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 1199.98px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575.98px) {
+      .stats-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--kx-surface);
       border: 1px solid var(--kx-border);
-      border-radius: 999px;
-      padding: 0.5rem 1.1rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
+      border-radius: var(--kx-radius-sm);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--kx-shadow);
+      min-width: 0;
+    }
+    .stat-label {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kx-soft-muted);
+      margin-bottom: 0.35rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-value {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--kx-text);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-note {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--kx-soft-muted);
+      margin-top: 0.3rem;
+    }
+    .stat-note.is-alert { color: var(--kx-warning); font-weight: 600; }
+
+    .panel-card {
+      background: var(--kx-surface);
+      border: 1px solid var(--kx-border);
+      border-radius: var(--kx-radius);
+      box-shadow: var(--kx-shadow);
+      min-width: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.5rem 0.75rem 0;
+      border-bottom: 1px solid var(--kx-border);
+      flex-wrap: wrap;
+    }
+    @media (max-width: 767.98px) {
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .tab-btn { white-space: nowrap; flex: 0 0 auto; }
     }
     .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 0.625rem 0.625rem 0 0;
+      padding: 0.6rem 0.9rem;
       background: transparent;
-      border: none;
-      padding: 0.5rem 1rem;
-      font-size: 0.8rem;
+      color: var(--kx-muted);
+      font: inherit;
+      font-size: 0.875rem;
       font-weight: 600;
-      color: var(--kx-accent);
-      border-radius: 0.75rem 0.75rem 0 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: -1px;
+    }
+    .tab-btn:hover { background: var(--kx-cream); color: var(--kx-text); }
+    .tab-btn.active {
+      background: var(--kx-surface);
+      border-color: var(--kx-border);
+      color: var(--kx-text);
+      box-shadow: inset 0 -2px 0 var(--kx-accent);
+    }
+    .tab-btn .badge {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 999px;
+      background: var(--kx-warning-bg);
+      color: var(--kx-warning);
+    }
+    .tab-btn.active .badge { background: rgba(250, 248, 245, 0.2); color: #faf8f5; }
+
+    .view-pane { padding: 1.25rem; }
+    @media (max-width: 575.98px) {
+      .view-pane { padding: 1rem; }
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .toolbar-title { font-size: 0.9375rem; font-weight: 600; margin: 0; }
+    .toolbar-hint { font-size: 0.8125rem; color: var(--kx-muted); margin: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--kx-text);
+      border-color: var(--kx-text);
+      color: #faf8f5;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kx-accent); border-color: var(--kx-accent); }
+    .btn-outline {
+      background: var(--kx-surface);
+      border-color: var(--kx-border-strong);
+      color: var(--kx-text);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--kx-cream); }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--kx-muted);
+      padding: 0.4rem 0.75rem;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--kx-cream); color: var(--kx-text); }
+    .btn-sm { font-size: 0.8125rem; padding: 0.35rem 0.75rem; }
+    .btn:focus-visible { outline: 2px solid var(--kx-accent); outline-offset: 2px; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 400px) {
+      .card-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      background: var(--kx-surface);
+      border: 1px solid var(--kx-border);
+      border-radius: var(--kx-radius-sm);
+      padding: 1rem;
+      box-shadow: 0 1px 2px rgba(31, 46, 31, 0.03);
+      min-width: 0;
+    }
+    .product-card.is-dirty {
+      border-color: #b9c8b9;
+      background: linear-gradient(180deg, #fbfdfb 0%, #ffffff 100%);
+    }
+
+    .product-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .product-thumb {
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 0.625rem;
+      object-fit: cover;
+      border: 1px solid var(--kx-sand);
+      background: var(--kx-cream);
+      flex: 0 0 auto;
+    }
+    .product-thumb.is-placeholder {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef1ec;
+      color: var(--kx-soft-muted);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .product-head { min-width: 0; flex: 1 1 auto; }
+    .product-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--kx-text);
+      overflow-wrap: anywhere;
+    }
+    .product-mm {
+      font-size: 0.75rem;
+      color: var(--kx-muted);
+      margin: 0.15rem 0 0;
+      overflow-wrap: anywhere;
+    }
+    .product-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--kx-soft-muted);
+    }
+    .product-meta .dot { color: var(--kx-border-strong); }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .stock-badge.is-in { background: var(--kx-success-bg); color: var(--kx-success); border-color: #b7e4c7; }
+    .stock-badge.is-low { background: var(--kx-warning-bg); color: var(--kx-warning); border-color: #fde68a; }
+    .stock-badge.is-out { background: var(--kx-danger-bg); color: var(--kx-danger); border-color: #fecaca; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (max-width: 380px) {
+      .field-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .field { min-width: 0; }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--kx-muted);
+      margin-bottom: 0.25rem;
+    }
+    .field input {
+      width: 100%;
+      font: inherit;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--kx-border-strong);
+      border-radius: 0.5rem;
+      background: var(--kx-surface);
+      color: var(--kx-text);
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--kx-accent);
+      box-shadow: 0 0 0 3px rgba(45, 66, 45, 0.15);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--kx-border);
+      margin-top: auto;
+    }
+    .card-price { font-size: 1rem; font-weight: 700; color: var(--kx-text); font-variant-numeric: tabular-nums; }
+    .card-price .unit { font-size: 0.75rem; font-weight: 500; color: var(--kx-soft-muted); }
+
+    .orders-list { display: flex; flex-direction: column; gap: 0.875rem; }
+    .order-card {
+      background: var(--kx-cream);
+      border: 1px solid var(--kx-sand);
+      border-radius: var(--kx-radius-sm);
+      padding: 1rem;
+      min-width: 0;
+    }
+    .order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .order-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--kx-soft-muted);
+      margin: 0;
+    }
+    .order-customer {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--kx-text);
+      margin: 0.15rem 0 0;
+      overflow-wrap: anywhere;
+    }
+    .order-contact { font-size: 0.8125rem; color: var(--kx-muted); margin: 0.1rem 0 0; }
+    .order-address { font-size: 0.8125rem; color: var(--kx-muted); margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+    .order-items {
+      font-size: 0.8125rem;
+      color: var(--kx-text);
+      margin: 0.6rem 0 0;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--kx-sand);
+    }
+    .order-items .line { display: block; }
+    .order-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+    }
+    .order-total { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .order-date { font-size: 0.75rem; color: var(--kx-soft-muted); }
+
+    .select-status {
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--kx-border-strong);
+      background: var(--kx-surface);
+      color: var(--kx-text);
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--kx-text);
-      color: #faf8f5;
+    .select-status:focus-visible { outline: 2px solid var(--kx-accent); outline-offset: 1px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--kx-muted);
     }
+    .empty-state .empty-title { font-weight: 600; color: var(--kx-text); margin: 0 0 0.25rem; }
+    .empty-state .empty-text { font-size: 0.875rem; margin: 0; }
+    .empty-state .empty-hint { font-size: 0.8125rem; color: var(--kx-soft-muted); margin: 0.35rem 0 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 767.98px) {
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .form-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--kx-soft-muted);
+      margin: 0 0 0.5rem;
+    }
+    .form-grid .form-section-title { grid-column: 1 / -1; }
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--kx-border);
+    }
+
+    .alert-box {
+      border-radius: var(--kx-radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      margin: 1rem 0 0;
+    }
+    .alert-danger { background: var(--kx-danger-bg); border: 1px solid #fecaca; color: var(--kx-danger); }
+
+    .inline-error { font-size: 0.8125rem; color: var(--kx-danger); margin: 0.5rem 0 0; }
+    .inline-error[hidden] { display: none; }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.875rem 1.25rem;
+      border-top: 1px solid var(--kx-border);
+      background: rgba(244, 247, 244, 0.75);
+    }
+    .footer-note { font-size: 0.8125rem; color: var(--kx-muted); margin: 0; }
+    .footer-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
     .toast-msg {
       position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 1080;
+      max-width: min(24rem, calc(100vw - 2rem));
       background: var(--kx-text);
       color: #faf8f5;
-      padding: 0.65rem 1.1rem;
+      padding: 0.7rem 1rem;
       border-radius: 0.75rem;
-      font-size: 0.85rem;
-      z-index: 1080;
+      font-size: 0.875rem;
+      box-shadow: 0 12px 28px rgba(31, 46, 31, 0.22);
+      opacity: 0;
+      transform: translateY(0.75rem);
+      pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .opacity-0 { opacity: 0; pointer-events: none; }
-    .translate-y-6 { transform: translateY(1.5rem); }
+    .toast-msg.is-visible { opacity: 1; transform: translateY(0); }
+    .toast-msg.is-error { background: var(--kx-danger); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
-<body class="min-vh-100">
-  <header class="sticky-top border-bottom" style="background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-color:var(--kx-border)!important;">
-    <div class="container-xl px-3 px-sm-4 px-lg-4">
-      <div class="d-flex align-items-center justify-content-between gap-3 py-3 flex-wrap admin-header-inner">
-        <div class="d-flex align-items-center gap-2">
-          <span class="font-serif fs-3 fw-semibold lh-1" style="color:var(--kx-text);">KODEX</span>
-          <span style="font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--kx-muted);">Wash Admin</span>
+<body>
+  <header class="app-header">
+    <div class="layout">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap py-3" style="grid-column: 1 / -1;">
+        <div class="d-flex align-items-center">
+          <span class="brand-mark">KODEX</span>
+          <span class="brand-sub">Wash Admin</span>
         </div>
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-          <a href="/" class="text-decoration-none small fw-medium" style="color:var(--kx-accent);">← Back to Store</a>
-          <button id="logout-btn" class="hidden btn btn-sm rounded-pill" style="border:1px solid var(--kx-border); font-size:.75rem;">Logout</button>
+        <div class="d-flex align-items-center gap-2">
+          <a href="/" class="btn btn-ghost btn-sm text-decoration-none">← Back to Store</a>
+          <button id="logout-btn" type="button" class="btn btn-outline btn-sm hidden">Log out</button>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="container-xl px-3 px-sm-4 px-lg-4 py-4 py-lg-5">
-    <div id="login-card" class="panel-card p-4 p-sm-4 mx-auto" style="max-width: 28rem;">
-      <div class="mb-4">
-        <h1 class="font-serif fs-2 mb-1" style="color:var(--kx-text);">Admin Login</h1>
-        <p class="small mb-0" style="color:var(--kx-muted);">Enter the admin passcode to manage products and orders.</p>
-      </div>
-      <form id="login-form">
+  <div class="layout">
+    <div id="login-card" class="panel-card p-4 p-sm-5 mx-auto" style="max-width: 28rem; width: 100%; grid-column: 1 / -1;">
+      <h1 class="font-serif h3 mb-1">Admin Login</h1>
+      <p class="text-muted-kx mb-4">Enter the admin passcode to manage products and orders.</p>
+
+      <form id="login-form" novalidate>
         <div class="mb-3">
-          <label class="form-label" for="passcode">Passcode</label>
-          <input id="passcode" type="password" required autocomplete="current-password" placeholder="Enter passcode" class="form-control">
-          <p id="login-error" class="hidden small text-danger mt-2 mb-0"></p>
+          <label class="form-label small fw-semibold-kx" for="passcode">Passcode</label>
+          <input id="passcode" name="passcode" type="password" required autocomplete="current-password" placeholder="Enter passcode" class="form-control">
         </div>
         <div class="form-check mb-3">
-          <input id="remember-me" type="checkbox" class="form-check-input">
-          <label class="form-check-label small" for="remember-me" style="color:var(--kx-accent);">Remember me</label>
+          <input id="remember-me" name="remember" type="checkbox" class="form-check-input">
+          <label class="form-check-label small" for="remember-me">Keep me signed in on this device</label>
         </div>
-        <button type="submit" id="login-btn" class="btn-kx w-100">Unlock</button>
+        <p id="login-error" class="inline-error hidden" role="alert"></p>
+        <button id="login-btn" type="submit" class="btn btn-primary w-100">Unlock admin</button>
       </form>
-      <p class="mt-3 mb-0" style="font-size:11px; color:var(--kx-muted);">Passcode is configured on the server (<span style="font-family:ui-monospace,monospace;">ADMIN_PASSCODE</span>). Use a strong secret.</p>
+
+      <p class="small text-soft-muted mt-3 mb-0">Passcode is configured on the server (<span class="font-monospace">ADMIN_PASSCODE</span>). Use a strong secret.</p>
     </div>
 
-    <section id="panel" class="hidden">
-      <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Products</p><p id="stat-products" class="stat-value">0</p></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Total Stock</p><p id="stat-stock" class="stat-value">0</p></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Low / Out</p><p id="stat-low" class="stat-value" style="color:#b45309;">0</p></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Orders</p><p id="stat-orders" class="stat-value">0</p></div></div>
-      </div>
-
-      <div class="panel-card overflow-hidden">
-        <div class="px-3 px-sm-4 pt-3 border-bottom d-flex flex-wrap gap-2" style="border-color:var(--kx-border)!important;">
-          <button id="tab-products" class="tab-btn active">Products & Stock</button>
-          <button id="tab-add" class="tab-btn">Add Product</button>
-          <button id="tab-orders" class="tab-btn d-inline-flex align-items-center gap-2">Orders <span id="orders-badge" class="badge rounded-pill text-bg-warning" style="font-size:10px;">0</span></button>
-        </div>
-
-        <div id="products-view" class="p-3 p-sm-4 d-flex flex-column gap-3"></div>
-
-        <div id="add-view" class="hidden p-3 p-sm-4">
-          <form id="add-product-form">
-            <div class="row g-3">
-              <div class="col-12 col-md-6">
-                <label class="form-label" for="p-name">Name (English) *</label>
-                <input id="p-name" required maxlength="120" class="form-control" placeholder="e.g. Rose Toner">
-              </div>
-              <div class="col-12 col-md-6">
-                <label class="form-label" for="p-mmName">Name (Myanmar)</label>
-                <input id="p-mmName" maxlength="200" class="form-control" placeholder="မြန်မာအမည်">
-              </div>
-              <div class="col-12 col-md-6">
-                <label class="form-label" for="p-category">Category *</label>
-                <select id="p-category" required class="form-select">
-                  <option value="skincare">Skincare</option>
-                  <option value="wash">Wash</option>
-                  <option value="lotion">Lotion</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-6">
-                <label class="form-label" for="p-concern">Skin Concern</label>
-                <select id="p-concern" class="form-select">
-                  <option value="hydration">Hydration</option>
-                  <option value="brightening">Brightening</option>
-                  <option value="soothing">Soothing</option>
-                  <option value="anti-aging">Anti-aging</option>
-                  <option value="acne">Acne</option>
-                  <option value="repair">Repair</option>
-                </select>
-              </div>
-              <div class="col-12 col-sm-6 col-md-6">
-                <label class="form-label" for="p-price">Price (MMK) *</label>
-                <input id="p-price" type="number" min="0" step="100" required class="form-control" placeholder="0">
-              </div>
-              <div class="col-12 col-sm-6 col-md-6">
-                <label class="form-label" for="p-stock">Stock *</label>
-                <input id="p-stock" type="number" min="0" step="1" required class="form-control" placeholder="0">
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="p-actives">Key Actives</label>
-                <input id="p-actives" maxlength="300" class="form-control" placeholder="e.g. Vitamin C, Niacinamide">
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="p-description">Description</label>
-                <textarea id="p-description" rows="3" maxlength="1000" class="form-control" placeholder="Product description"></textarea>
-              </div>
-            </div>
-            <p id="add-error" class="hidden small text-danger mt-3 mb-0"></p>
-            <div class="d-flex align-items-center gap-3 flex-wrap mt-4">
-              <button type="submit" id="add-btn" class="btn-kx">Add Product</button>
-              <span style="font-size:11px; color:var(--kx-muted);">Saved to <span style="font-family:ui-monospace,monospace;">backend/data/products.json</span>.</span>
-            </div>
-          </form>
-        </div>
-
-        <div id="orders-view" class="hidden p-3 p-sm-4 d-flex flex-column gap-3"></div>
-
-        <div id="products-footer" class="p-3 p-sm-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--kx-border)!important; background:rgba(244,247,244,.45);">
-          <span class="small" style="color:var(--kx-muted);">Edit price (MMK) or stock, then Save. Changes are saved to the backend.</span>
-          <div class="d-flex gap-2 flex-wrap">
-            <button id="refresh-btn" class="btn-kx-outline">Refresh</button>
-            <button id="save-btn" class="btn-kx">Save Changes</button>
+    <div id="panel" class="hidden" style="grid-column: 1 / -1; display: contents;">
+      <nav class="sidebar" aria-label="Admin sections">
+        <div class="sidebar-panel">
+          <p class="sidebar-title">Workspace</p>
+          <div class="sidebar-nav">
+            <button type="button" id="nav-products" class="nav-btn active" data-tab="products">
+              <span aria-hidden="true">▦</span> Products &amp; stock
+            </button>
+            <button type="button" id="nav-add" class="nav-btn" data-tab="add">
+              <span aria-hidden="true">+</span> Add product
+            </button>
+            <button type="button" id="nav-orders" class="nav-btn" data-tab="orders">
+              <span aria-hidden="true">✉</span> Orders
+              <span id="orders-badge" class="badge rounded-pill" hidden>0</span>
+            </button>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <div id="toast" class="toast-msg opacity-0 translate-y-6"></div>
+        <div class="sidebar-panel sidebar-session">
+          <div>
+            <p class="sidebar-title" style="margin: 0 0 0.15rem;">Session</p>
+            <p class="sidebar-tip" id="session-note">Signed in with an admin token.</p>
+          </div>
+          <button id="logout-btn-2" type="button" class="btn btn-ghost btn-sm">Log out</button>
+        </div>
+      </nav>
+
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="page-title">Products &amp; stock</h1>
+            <p class="page-subtitle" id="page-subtitle">Update prices and inventory, then save the changes to the backend.</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button id="refresh-btn" type="button" class="btn btn-outline">Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Products</span>
+            <span class="stat-value" id="stat-products">0</span>
+            <span class="stat-note" id="stat-products-note">loaded from backend</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total stock</span>
+            <span class="stat-value" id="stat-stock">0</span>
+            <span class="stat-note">units across all products</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Low / out of stock</span>
+            <span class="stat-value" id="stat-low">0</span>
+            <span class="stat-note" id="stat-low-note">threshold: 5 or fewer units</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Orders</span>
+            <span class="stat-value" id="stat-orders">0</span>
+            <span class="stat-note" id="stat-orders-note">including the sample order</span>
+          </div>
+        </div>
+
+        <section class="panel-card" aria-label="Admin tabs">
+          <div class="tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" id="tab-products" class="tab-btn active" role="tab" aria-selected="true" aria-controls="products-view" data-tab="products">Products &amp; stock</button>
+            <button type="button" id="tab-add" class="tab-btn" role="tab" aria-selected="false" aria-controls="add-view" data-tab="add">Add product</button>
+            <button type="button" id="tab-orders" class="tab-btn" role="tab" aria-selected="false" aria-controls="orders-view" data-tab="orders">Orders <span id="orders-badge-2" class="badge rounded-pill" hidden>0</span></button>
+          </div>
+
+          <div id="products-view" class="view-pane" role="tabpanel" aria-labelledby="tab-products">
+            <div class="toolbar">
+              <div>
+                <p class="toolbar-title">Inventory editor</p>
+                <p class="toolbar-hint">Changes stay local until you save. Unsaved edits are shown on the affected cards.</p>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <button id="clear-changes-btn" type="button" class="btn btn-ghost btn-sm hidden">Discard changes</button>
+              </div>
+            </div>
+
+            <div id="products-list" class="card-grid" aria-live="polite"></div>
+
+            <div id="products-empty" class="panel-card empty-state hidden">
+              <p class="empty-title">No products loaded</p>
+              <p class="empty-text">Make sure the backend server is running, then refresh the panel.</p>
+              <p class="empty-hint">Open this panel through <span class="font-monospace">/admin</span> so the API is reachable.</p>
+            </div>
+
+            <div id="products-error" class="alert-box alert-danger hidden" role="alert"></div>
+
+            <div id="products-footer" class="footer-bar">
+              <p class="footer-note">Edit price (MMK) or stock, then save. Only products whose values changed are sent to the server.</p>
+              <div class="footer-actions">
+                <button id="save-btn" type="button" class="btn btn-primary">Save changes</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="add-view" class="view-pane hidden" role="tabpanel" aria-labelledby="tab-add">
+            <form id="add-product-form" novalidate>
+              <div class="form-grid">
+                <div>
+                  <p class="form-section-title">Identity</p>
+                  <div class="field">
+                    <label for="p-name">Name (English) <span class="text-danger">*</span></label>
+                    <input id="p-name" name="name" type="text" required minlength="2" maxlength="120" placeholder="e.g. Rose Toner" autocomplete="off">
+                  </div>
+                  <div class="field" style="margin-top: 0.75rem;">
+                    <label for="p-mmName">Name (Myanmar)</label>
+                    <input id="p-mmName" name="mmName" type="text" maxlength="200" placeholder="မြန်မာအမည်" autocomplete="off">
+                  </div>
+                  <div class="field" style="margin-top: 0.75rem;">
+                    <label for="p-category">Category <span class="text-danger">*</span></label>
+                    <select id="p-category" name="category" required class="form-select">
+                      <option value="skincare">Skincare</option>
+                      <option value="wash">Wash</option>
+                      <option value="lotion">Lotion</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-top: 0.75rem;">
+                    <label for="p-concern">Skin concern</label>
+                    <select id="p-concern" name="concern" class="form-select">
+                      <option value="hydration">Hydration</option>
+                      <option value="brightening">Brightening</option>
+                      <option value="soothing">Soothing</option>
+                      <option value="anti-aging">Anti-aging</option>
+                      <option value="acne">Acne</option>
+                      <option value="repair">Repair</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="form-section-title">Commercial details</p>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="p-price">Price (MMK) <span class="text-danger">*</span></label>
+                      <input id="p-price" name="price" type="number" min="0" step="100" required inputmode="numeric" placeholder="0">
+                    </div>
+                    <div class="field">
+                      <label for="p-stock">Stock <span class="text-danger">*</span></label>
+                      <input id="p-stock" name="stock" type="number" min="0" step="1" required inputmode="numeric" placeholder="0">
+                    </div>
+                  </div>
+                  <div class="field" style="margin-top: 0.75rem;">
+                    <label for="p-actives">Key actives</label>
+                    <input id="p-actives" name="actives" type="text" maxlength="300" placeholder="e.g. Vitamin C, Niacinamide" autocomplete="off">
+                  </div>
+                  <div class="field" style="margin-top: 0.75rem;">
+                    <label for="p-description">Description</label>
+                    <textarea id="p-description" name="description" rows="3" maxlength="1000" class="form-control" placeholder="Product description"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <p id="add-error" class="alert-box alert-danger hidden" role="alert"></p>
+              <div class="form-actions">
+                <button id="add-btn" type="submit" class="btn btn-primary">Add product</button>
+                <span class="small text-soft-muted">Saves to <span class="font-monospace">backend/data/products.json</span>.</span>
+              </div>
+            </form>
+          </div>
+
+          <div id="orders-view" class="view-pane hidden" role="tabpanel" aria-labelledby="tab-orders">
+            <div class="toolbar">
+              <div>
+                <p class="toolbar-title">Order queue</p>
+                <p class="toolbar-hint">Change the status to keep fulfillment moving. Each change is written immediately.</p>
+              </div>
+              <button id="orders-refresh-btn" type="button" class="btn btn-outline btn-sm">Refresh orders</button>
+            </div>
+
+            <div id="orders-list" class="orders-list" aria-live="polite"></div>
+
+            <div id="orders-empty" class="panel-card empty-state hidden">
+              <p class="empty-title">No orders yet</p>
+              <p class="empty-text">Orders placed on the storefront will appear here.</p>
+            </div>
+
+            <div id="orders-error" class="alert-box alert-danger hidden" role="alert"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
 
   <script>
-    let products = [];
+    "use strict";
+
+    const TOKEN_KEY = "kodex-admin-token";
+    const LOW_STOCK_THRESHOLD = 5;
+
+    const products = [];
     let orders = [];
-    let adminToken = localStorage.getItem('kodex-admin-token') || sessionStorage.getItem('kodex-admin-token') || '';
+    let adminToken = (() => {
+      try { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ""; }
+      catch { return ""; }
+    })();
+    let loaded = false;
+    const dirtyIds = new Set();
+    const storageAvailable = (() => {
+      try {
+        const probe = "__kodex_admin_probe__";
+        localStorage.setItem(probe, "1");
+        localStorage.removeItem(probe);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
 
-    const loginCard = document.getElementById('login-card');
-    const panel = document.getElementById('panel');
-    const loginForm = document.getElementById('login-form');
-    const passcodeInput = document.getElementById('passcode');
-    const rememberMe = document.getElementById('remember-me');
-    const loginError = document.getElementById('login-error');
-    const loginBtn = document.getElementById('login-btn');
-    const productsView = document.getElementById('products-view');
-    const ordersView = document.getElementById('orders-view');
-    const addView = document.getElementById('add-view');
-    const tabProducts = document.getElementById('tab-products');
-    const tabOrders = document.getElementById('tab-orders');
-    const tabAdd = document.getElementById('tab-add');
-    const addProductForm = document.getElementById('add-product-form');
-    const addBtn = document.getElementById('add-btn');
-    const addError = document.getElementById('add-error');
-    const productsFooter = document.getElementById('products-footer');
-    const ordersBadge = document.getElementById('orders-badge');
-    const saveBtn = document.getElementById('save-btn');
-    const refreshBtn = document.getElementById('refresh-btn');
-    const logoutBtn = document.getElementById('logout-btn');
-    const toast = document.getElementById('toast');
+    const $ = (id) => document.getElementById(id);
 
-    const fmt = (n) => Number(n || 0).toLocaleString('en-US') + ' MMK';
-    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    const safeImgSrc = (value) => {
-      const raw = String(value || '').replace(/^\/+/, '');
-      if (!/^[a-zA-Z0-9._/-]+$/.test(raw)) return '';
-      return '/' + raw;
+    const loginCard = $("login-card");
+    const panel = $("panel");
+    const loginForm = $("login-form");
+    const passcodeInput = $("passcode");
+    const rememberMe = $("remember-me");
+    const loginError = $("login-error");
+    const loginBtn = $("login-btn");
+    const productsView = $("products-view");
+    const addView = $("add-view");
+    const ordersView = $("orders-view");
+    const productsList = $("products-list");
+    const productsEmpty = $("products-empty");
+    const productsError = $("products-error");
+    const productsFooter = $("products-footer");
+    const ordersList = $("orders-list");
+    const ordersEmpty = $("orders-empty");
+    const ordersError = $("orders-error");
+    const tabProducts = $("tab-products");
+    const tabAdd = $("tab-add");
+    const tabOrders = $("tab-orders");
+    const navProducts = $("nav-products");
+    const navAdd = $("nav-add");
+    const navOrders = $("nav-orders");
+    const addProductForm = $("add-product-form");
+    const addBtn = $("add-btn");
+    const addError = $("add-error");
+    const ordersBadge = $("orders-badge");
+    const ordersBadge2 = $("orders-badge-2");
+    const saveBtn = $("save-btn");
+    const clearChangesBtn = $("clear-changes-btn");
+    const refreshBtn = $("refresh-btn");
+    const ordersRefreshBtn = $("orders-refresh-btn");
+    const logoutBtns = [$("logout-btn"), $("logout-btn-2")].filter(Boolean);
+    const toast = $("toast");
+
+    const fmt = (n) => Number(n || 0).toLocaleString("en-US") + " MMK";
+    const toInt = (value) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.trunc(n) : 0;
     };
-    function showToast(msg) {
+
+    const esc = (s) => String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const safeImgSrc = (value) => {
+      const raw = String(value || "").replace(/^\/+/, "");
+      if (!/^[a-zA-Z0-9._/-]+$/.test(raw)) return "";
+      return "/" + raw;
+    };
+
+    const showToast = (msg, isError) => {
       toast.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-6');
+      toast.classList.toggle("is-error", Boolean(isError));
+      toast.classList.add("is-visible");
       clearTimeout(showToast.t);
-      showToast.t = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-6'), 2500);
+      showToast.t = setTimeout(() => toast.classList.remove("is-visible"), 2600);
+    };
+
+    const setError = (el, msg) => {
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    };
+
+    const setBusy = (btn, busy, idleText) => {
+      if (!btn) return;
+      btn.disabled = Boolean(busy);
+      if (busy) {
+        btn.dataset.idleText = btn.textContent;
+        btn.textContent = idleText || "Working...";
+      } else if (btn.dataset.idleText) {
+        btn.textContent = btn.dataset.idleText;
+        delete btn.dataset.idleText;
+      }
+    };
+
+    const localStorageUser = () => {
+      try { return localStorage.getItem(TOKEN_KEY) !== null; }
+      catch { return false; }
+    };
+
+    function clearStoredToken() {
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch { }
+      try { localStorage.removeItem(TOKEN_KEY); } catch { }
     }
 
     function forceLogout(message) {
-      adminToken = '';
-      sessionStorage.removeItem('kodex-admin-token');
-      localStorage.removeItem('kodex-admin-token');
-      panel.classList.add('hidden');
-      loginCard.classList.remove('hidden');
-      logoutBtn.classList.add('hidden');
-      passcodeInput.value = '';
-      if (rememberMe) rememberMe.checked = false;
-      if (message) {
-        loginError.textContent = message;
-        loginError.classList.remove('hidden');
-      }
+      adminToken = "";
+      clearStoredToken();
+      products.length = 0;
+      orders = [];
+      dirtyIds.clear();
+      loaded = false;
+      loginError.classList.add("hidden");
+      passcodeInput.value = "";
+      panel.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      logoutBtns.forEach((b) => b.classList.add("hidden"));
+      setError(loginError, message);
+      clearChangesBtn.classList.add("hidden");
+      productsFooter.classList.add("hidden");
     }
 
     async function api(path, options = {}) {
-      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-      if (adminToken) headers['X-Admin-Token'] = adminToken;
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (adminToken) headers["X-Admin-Token"] = adminToken;
       const res = await fetch(path, { ...options, headers });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401 && adminToken) {
-        forceLogout('Session expired or invalid. Please log in again.');
-        throw new Error(data.error || 'Unauthorized');
+        forceLogout("Session expired or invalid. Please log in again.");
+        throw new Error(data.error || "Unauthorized");
       }
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       return data;
     }
 
+    function stockState(stock) {
+      if (stock === 0) return { label: "Out", cls: "is-out" };
+      if (stock <= LOW_STOCK_THRESHOLD) return { label: `Low (${stock})`, cls: "is-low" };
+      return { label: `In (${stock})`, cls: "is-in" };
+    }
+
     function renderStats() {
-      const totalStock = products.reduce((s,p) => s + (Number(p.stock)||0), 0);
-      const low = products.filter(p => (Number(p.stock)||0) <= 5).length;
-      document.getElementById('stat-products').textContent = products.length;
-      document.getElementById('stat-stock').textContent = totalStock;
-      document.getElementById('stat-low').textContent = low;
-      document.getElementById('stat-orders').textContent = orders.length;
-      ordersBadge.textContent = orders.length;
+      const totalStock = products.reduce((sum, p) => sum + toInt(p.stock), 0);
+      const lowCount = products.filter((p) => toInt(p.stock) <= LOW_STOCK_THRESHOLD).length;
+      $("stat-products").textContent = products.length;
+      $("stat-products-note").textContent = loaded ? "loaded from backend" : "not loaded yet";
+      $("stat-stock").textContent = totalStock.toLocaleString("en-US");
+      $("stat-low").textContent = lowCount;
+      $("stat-low-note").textContent = `threshold: ${LOW_STOCK_THRESHOLD} or fewer units`;
+      $("stat-orders").textContent = orders.length;
+      const badgeText = String(orders.length);
+      ordersBadge.textContent = badgeText;
+      ordersBadge2.textContent = badgeText;
+      ordersBadge.hidden = orders.length === 0;
+      ordersBadge2.hidden = orders.length === 0;
+      $("stat-orders-note").textContent = loaded ? "including the sample order" : "not loaded yet";
+    }
+
+    function thumbMarkup(p) {
+      const src = safeImgSrc(p.image);
+      if (!src) {
+        return `<span class="product-thumb is-placeholder" role="img" aria-label="No image provided">No image</span>`;
+      }
+      return `<img class="product-thumb" src="${esc(src)}" alt="" loading="lazy" width="52" height="52" data-fallback="1">`;
+    }
+
+    function productsRowMarkup(p) {
+      const stock = toInt(p.stock);
+      const state = stockState(stock);
+      const isDirty = dirtyIds.has(Number(p.id));
+      const category = esc(p.category || "—");
+      const concern = esc(p.concern || "—");
+      return `
+        <article class="product-card${isDirty ? " is-dirty" : ""}" data-product-card="${esc(p.id)}">
+          <div class="product-card-top">
+            ${thumbMarkup(p)}
+            <div class="product-head">
+              <h2 class="product-title">${esc(p.name)}</h2>
+              ${p.mmName ? `<p class="product-mm">${esc(p.mmName)}</p>` : ""}
+              <div class="product-meta">
+                <span>#${esc(p.id)}</span>
+                <span class="dot" aria-hidden="true">•</span>
+                <span>${category}</span>
+                <span class="dot" aria-hidden="true">•</span>
+                <span>${concern}</span>
+                <span class="stock-badge ${state.cls}">${state.label}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="price-${esc(p.id)}">Price (MMK)</label>
+              <input id="price-${esc(p.id)}" type="number" min="0" step="100" inputmode="numeric" value="${esc(p.price)}" data-id="${esc(p.id)}" data-kind="price">
+            </div>
+            <div class="field">
+              <label for="stock-${esc(p.id)}">Stock</label>
+              <input id="stock-${esc(p.id)}" type="number" min="0" step="1" inputmode="numeric" value="${esc(p.stock)}" data-id="${esc(p.id)}" data-kind="stock">
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="card-price">${fmt(p.price)} <span class="unit">/ unit</span></span>
+            <button type="button" class="btn btn-ghost btn-sm js-card-reset" data-id="${esc(p.id)}">Reset</button>
+          </div>
+        </article>`;
+    }
+
+    function bindImageFallbacks() {
+      productsList.querySelectorAll("img[data-fallback='1']").forEach((img) => {
+        img.addEventListener("error", () => {
+          const placeholder = document.createElement("span");
+          placeholder.className = "product-thumb is-placeholder";
+          placeholder.textContent = "No image";
+          placeholder.setAttribute("role", "img");
+          placeholder.setAttribute("aria-label", "No image provided");
+          img.replaceWith(placeholder);
+        }, { once: true });
+      });
     }
 
     function renderProducts() {
       renderStats();
-      if (!products.length) {
-        productsView.innerHTML = '<div class="text-center py-12 text-sm text-[#4a6b4a]">No products loaded. Make sure the backend server is running and open this panel via <span class="font-semibold">/admin</span>.</div>';
-        return;
+      productsList.innerHTML = products.map(productsRowMarkup).join("");
+      bindImageFallbacks();
+      productsEmpty.classList.toggle("hidden", products.length > 0);
+      productsError.classList.add("hidden");
+      updateDirtyUI();
+    }
+
+    function updateDirtyUI() {
+      const hasDirty = dirtyIds.size > 0;
+      clearChangesBtn.classList.toggle("hidden", !hasDirty);
+      saveBtn.disabled = !hasDirty || !loaded;
+      saveBtn.textContent = hasDirty ? `Save changes (${dirtyIds.size})` : "Save changes";
+      productsFooter.classList.toggle("hidden", !loaded);
+      productsList.querySelectorAll(".product-card").forEach((card) => {
+        const id = Number(card.dataset.productCard);
+        card.classList.toggle("is-dirty", dirtyIds.has(id));
+      });
+      productsList.querySelectorAll("input[data-id]").forEach((input) => {
+        const id = Number(input.dataset.id);
+        const isDirty = dirtyIds.has(id);
+        input.classList.toggle("is-dirty", isDirty);
+        input.setAttribute("aria-invalid", isDirty ? "true" : "false");
+      });
+    }
+
+    function collectUpdates() {
+      const byId = new Map();
+      productsList.querySelectorAll("input[data-id]").forEach((input) => {
+        const id = Number(input.dataset.id);
+        const kind = input.dataset.kind;
+        const value = Math.max(0, toInt(input.value));
+        if (!Number.isInteger(id) || id <= 0) return;
+        const current = byId.get(id) || { id, price: null, stock: null };
+        if (kind === "price") current.price = value;
+        if (kind === "stock") current.stock = value;
+        byId.set(id, current);
+      });
+      const updates = [];
+      for (const item of byId.values()) {
+        const product = products.find((p) => Number(p.id) === item.id);
+        if (!product) continue;
+        if (toInt(product.price) !== item.price || toInt(product.stock) !== item.stock) updates.push(item);
       }
-      productsView.innerHTML = products.map(p => {
-        const stock = Number(p.stock) || 0;
-        const badge = stock === 0
-          ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Out</span>'
-          : stock <= 5
-            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Low (${stock})</span>`
-            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">In (${stock})</span>`;
-        const imgSrc = safeImgSrc(p.image);
-        return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF8F5] p-4 rounded-2xl border border-[#EBE5DC]">
-            <div class="flex items-center gap-3 min-w-0">
-              <img src="${esc(imgSrc)}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/80x80/f4f7f4/1f2e1f?text=Item'" class="w-12 h-12 rounded-xl object-cover bg-white shrink-0 border border-[#EBE5DC]">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-serif text-sm font-semibold text-[#1f2e1f] truncate">${esc(p.name)}</h4>
-                  ${badge}
-                </div>
-                <p class="text-[11px] text-[#4a6b4a]">ID: ${esc(p.id)} • ${esc(p.category || '')} • ${fmt(p.price)}</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-              <label class="text-xs font-medium text-[#2d422d]">Price (MMK)</label>
-              <input type="number" min="0" step="100" value="${esc(p.price)}" data-id="${esc(p.id)}" class="price-input w-28 px-3 py-1.5 rounded-xl border border-[#EBE5DC] bg-white text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-[#4a6b4a]">
-              <label class="text-xs font-medium text-[#2d422d]">Stock</label>
-              <input type="number" min="0" value="${esc(p.stock)}" data-id="${esc(p.id)}" class="stock-input w-20 px-3 py-1.5 rounded-xl border border-[#EBE5DC] bg-white text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-[#4a6b4a]">
-            </div>
-          </div>`;
-      }).join('');
+      return updates;
     }
 
     function renderOrders() {
       renderStats();
-      if (!orders.length) {
-        ordersView.innerHTML = '<div class="text-center py-12 text-sm text-[#4a6b4a]">No orders yet.</div>';
-        return;
-      }
-      ordersView.innerHTML = orders.map(o => `
-        <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#EBE5DC] space-y-2">
-          <div class="flex flex-wrap justify-between items-start gap-2">
-            <div>
-              <h4 class="font-semibold text-sm text-[#1f2e1f]">${esc(o.customerName)} • <span class="font-normal">${esc(o.phone)}</span></h4>
-              <p class="text-xs text-[#4a6b4a]">${esc(o.address)} (${esc(o.payment)})</p>
-              <p class="text-[11px] text-[#4a6b4a] mt-0.5">Order: ${esc(o.id)}</p>
-            </div>
-            <select data-order-id="${esc(o.id)}" class="status-select text-xs font-semibold px-3 py-1.5 rounded-full border border-[#EBE5DC] bg-white text-[#1f2e1f]">
-              ${['Pending','Confirmed','Delivered','Cancelled'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
-            </select>
-          </div>
-          <div class="text-xs text-[#2d422d] border-t border-[#EBE5DC] pt-2">${(o.items||[]).map(i => `${esc(i.name)} × ${Number(i.qty)||0}`).join(', ')}</div>
-          <div class="flex justify-between items-center text-xs pt-1">
-            <span class="text-[#4a6b4a]">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</span>
-            <span class="font-bold text-[#1f2e1f]">${fmt(o.total)}</span>
-          </div>
-        </div>`).join('');
-
-      ordersView.querySelectorAll('.status-select').forEach(sel => {
-        sel.addEventListener('change', async (e) => {
-          const id = e.target.dataset.orderId;
+      ordersList.innerHTML = orders.map(orderCardMarkup).join("");
+      ordersEmpty.classList.toggle("hidden", orders.length > 0);
+      ordersError.classList.add("hidden");
+      ordersList.querySelectorAll("select[data-order-id]").forEach((select) => {
+        select.addEventListener("change", async () => {
+          const id = select.dataset.orderId;
+          const nextStatus = select.value;
+          select.disabled = true;
           try {
-            const data = await api(`/api/orders/${encodeURIComponent(id)}`, { method:'PATCH', body: JSON.stringify({ status: e.target.value }) });
-            const idx = orders.findIndex(o => o.id === id);
-            if (idx >= 0) orders[idx] = data.order;
-            showToast(`Order ${id} → ${e.target.value}`);
-            renderStats();
+            const data = await api(`/api/orders/${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: nextStatus })
+            });
+            const index = orders.findIndex((o) => o.id === id);
+            if (index >= 0 && data.order) orders[index] = data.order;
+            renderOrders();
+            showToast(`Order ${id} → ${nextStatus}`);
           } catch (err) {
-            showToast(err.message);
-            if (adminToken) { try { await loadAll(); } catch {} }
+            showToast(err.message, true);
+            select.disabled = false;
+            try {
+              orders = await api("/api/orders");
+              renderOrders();
+            } catch (reloadErr) {
+              showToast(reloadErr.message, true);
+            }
           }
         });
       });
     }
 
+    function orderCardMarkup(order) {
+      const items = (order.items || []).map((item) => {
+        const name = esc(item.name);
+        const qty = toInt(item.qty);
+        return `<span class="line">${name} × ${qty}</span>`;
+      }).join("");
+      const date = order.createdAt ? new Date(order.createdAt).toLocaleString() : "Unknown date";
+      const total = fmt(order.total);
+      return `
+        <article class="order-card">
+          <div class="order-head">
+            <div>
+              <p class="order-id">Order ${esc(order.id)}</p>
+              <p class="order-customer">${esc(order.customerName)}</p>
+              <p class="order-contact">${esc(order.phone)}</p>
+              <p class="order-address">${esc(order.address)} · ${esc(order.payment)}</p>
+            </div>
+            <select class="select-status" data-order-id="${esc(order.id)}" aria-label="Status for order ${esc(order.id)}">
+              ${["Pending", "Confirmed", "Delivered", "Cancelled"].map((status) =>
+                `<option value="${status}"${order.status === status ? " selected" : ""}>${status}</option>`
+              ).join("")}
+            </select>
+          </div>
+          <div class="order-items">${items}</div>
+          <div class="order-foot">
+            <span class="order-total">${total}</span>
+            <span class="order-date">${esc(date)}</span>
+          </div>
+        </article>`;
+    }
+
     async function loadAll() {
-      const [p, o] = await Promise.all([api('/api/products'), api('/api/orders')]);
-      products = Array.isArray(p) ? p : [];
+      const [p, o] = await Promise.all([api("/api/products"), api("/api/orders")]);
+      products.length = 0;
+      (Array.isArray(p) ? p : []).forEach((item) => products.push(item));
       orders = Array.isArray(o) ? o : [];
+      loaded = true;
+      dirtyIds.clear();
       renderProducts();
       renderOrders();
     }
 
     async function showPanel() {
-      loginCard.classList.add('hidden');
-      panel.classList.remove('hidden');
-      logoutBtn.classList.remove('hidden');
+      loginCard.classList.add("hidden");
+      panel.classList.remove("hidden");
+      logoutBtns.forEach((b) => b.classList.remove("hidden"));
+      $("page-title").textContent = "Products & stock";
+      $("page-subtitle").textContent = "Update prices and inventory, then save the changes to the backend.";
       try {
         await loadAll();
       } catch (err) {
-        products = [];
+        loaded = false;
+        products.length = 0;
         orders = [];
         renderProducts();
         renderOrders();
-        productsView.innerHTML = '<div class="text-center py-10 text-sm text-red-700">Could not load data. <div class="mt-2 text-xs text-[#4a6b4a]">' + esc(err.message) + '</div></div>';
+        productsError.textContent = `Could not load data: ${err.message}`;
+        productsError.classList.remove("hidden");
+      }
+      setTab("products");
+    }
+
+    function setTab(name) {
+      const isProducts = name === "products";
+      const isAdd = name === "add";
+      const isOrders = name === "orders";
+
+      productsView.classList.toggle("hidden", !isProducts);
+      addView.classList.toggle("hidden", !isAdd);
+      ordersView.classList.toggle("hidden", !isOrders);
+      if (isProducts && loaded) productsFooter.classList.remove("hidden");
+
+      tabProducts.classList.toggle("active", isProducts);
+      tabAdd.classList.toggle("active", isAdd);
+      tabOrders.classList.toggle("active", isOrders);
+      tabProducts.setAttribute("aria-selected", String(isProducts));
+      tabAdd.setAttribute("aria-selected", String(isAdd));
+      tabOrders.setAttribute("aria-selected", String(isOrders));
+      navProducts.classList.toggle("active", isProducts);
+      navAdd.classList.toggle("active", isAdd);
+      navOrders.classList.toggle("active", isOrders);
+
+      if (isProducts) {
+        $("page-title").textContent = "Products & stock";
+        $("page-subtitle").textContent = "Update prices and inventory, then save the changes to the backend.";
+      } else if (isAdd) {
+        $("page-title").textContent = "Add product";
+        $("page-subtitle").textContent = "Create a new product. It appears in the storefront as soon as it is saved.";
+      } else {
+        $("page-title").textContent = "Orders";
+        $("page-subtitle").textContent = "Review new orders and update their status as you fulfill them.";
       }
     }
 
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const entered = passcodeInput.value;
-      loginError.classList.add('hidden');
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setError(loginError, "");
+      loginCard.classList.remove("hidden");
+      logoutBtns.forEach((b) => b.classList.add("hidden"));
       loginBtn.disabled = true;
-      loginBtn.textContent = 'Checking...';
+      loginBtn.textContent = "Checking...";
       try {
-        const data = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const entered = passcodeInput.value;
+        const data = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ passcode: entered })
         }).then(async (res) => {
           const body = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(body.error || 'Login failed');
+          if (!res.ok) throw new Error(body.error || "Login failed");
           return body;
         });
-        adminToken = data.token || '';
-        if (!adminToken) throw new Error('Login failed: missing token.');
-        const store = rememberMe && rememberMe.checked ? localStorage : sessionStorage;
-        const other = store === localStorage ? sessionStorage : localStorage;
-        other.removeItem('kodex-admin-token');
-        store.setItem('kodex-admin-token', adminToken);
+        adminToken = data.token || "";
+        if (!adminToken) throw new Error("Login failed: missing token.");
+        clearStoredToken();
+        try {
+          (rememberMe.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, adminToken);
+        } catch {
+          // Storage blocked; session remains in memory.
+        }
         await showPanel();
-        showToast('Admin unlocked.');
+        showToast("Admin unlocked.");
       } catch (err) {
-        loginError.textContent = err.message || 'Wrong passcode.';
-        loginError.classList.remove('hidden');
+        setError(loginError, err.message || "Wrong passcode.");
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = 'Unlock';
+        loginBtn.textContent = "Unlock admin";
       }
     });
 
-    logoutBtn.addEventListener('click', async () => {
+    async function logout() {
       const token = adminToken;
       forceLogout();
       try {
-        if (token) await fetch('/api/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': token, 'Content-Type': 'application/json' } });
-      } catch {}
-      showToast('Logged out.');
-    });
-
-    function showTab(name) {
-      const isProducts = name === 'products';
-      const isAdd = name === 'add';
-      const isOrders = name === 'orders';
-      productsView.classList.toggle('hidden', !isProducts);
-      productsFooter.classList.toggle('hidden', !isProducts);
-      addView.classList.toggle('hidden', !isAdd);
-      ordersView.classList.toggle('hidden', !isOrders);
-      tabProducts.className = isProducts ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]';
-      tabAdd.className = isAdd ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]';
-      tabOrders.className = (isOrders ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]') + ' flex items-center gap-1.5';
+        if (token) {
+          await fetch("/api/admin/logout", {
+            method: "POST",
+            headers: { "X-Admin-Token": token, "Content-Type": "application/json" }
+          });
+        }
+      } catch {
+        // Local session is cleared either way.
+      }
+      showToast("Logged out.");
     }
 
-    tabProducts.addEventListener('click', () => showTab('products'));
-    tabAdd.addEventListener('click', () => { addError.classList.add('hidden'); showTab('add'); });
-    tabOrders.addEventListener('click', async () => {
-      showTab('orders');
-      try { orders = await api('/api/orders'); renderOrders(); } catch (err) { showToast(err.message); }
-    });
+    logoutBtns.forEach((btn) => btn.addEventListener("click", logout));
 
-    refreshBtn.addEventListener('click', async () => {
-      try { await loadAll(); showToast('Refreshed.'); } catch (err) { showToast(err.message); }
-    });
-
-    addProductForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      addError.classList.add('hidden');
-      const payload = {
-        name: document.getElementById('p-name').value.trim(),
-        mmName: document.getElementById('p-mmName').value.trim(),
-        category: document.getElementById('p-category').value,
-        concern: document.getElementById('p-concern').value,
-        price: Number(document.getElementById('p-price').value),
-        stock: Number(document.getElementById('p-stock').value),
-        actives: document.getElementById('p-actives').value.trim(),
-        description: document.getElementById('p-description').value.trim()
-      };
-      if (!payload.name) { addError.textContent = 'Name is required.'; addError.classList.remove('hidden'); return; }
-      addBtn.disabled = true;
-      addBtn.textContent = 'Adding...';
+    [$("tab-products"), $("nav-products")].forEach((btn) => btn.addEventListener("click", () => setTab("products")));
+    [$("tab-add"), $("nav-add")].forEach((btn) => btn.addEventListener("click", () => {
+      setError(addError, "");
+      setTab("add");
+    }));
+    [$("tab-orders"), $("nav-orders")].forEach((btn) => btn.addEventListener("click", async () => {
+      setTab("orders");
       try {
-        const data = await api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
-        products = Array.isArray(data.products) ? data.products : products;
-        renderProducts();
-        addProductForm.reset();
-        showToast('Product added.');
-        showTab('products');
+        orders = await api("/api/orders");
+        loaded = true;
+        renderOrders();
       } catch (err) {
-        addError.textContent = err.message || 'Failed to add product.';
-        addError.classList.remove('hidden');
+        ordersError.textContent = `Could not load orders: ${err.message}`;
+        ordersError.classList.remove("hidden");
+      }
+    }));
+
+    refreshBtn.addEventListener("click", async () => {
+      setBusy(refreshBtn, true, "Refreshing...");
+      try {
+        await loadAll();
+        showToast("Refreshed.");
+      } catch (err) {
+        showToast(err.message, true);
       } finally {
-        addBtn.disabled = false;
-        addBtn.textContent = 'Add Product';
+        setBusy(refreshBtn, false);
       }
     });
 
-    saveBtn.addEventListener('click', async () => {
+    ordersRefreshBtn.addEventListener("click", async () => {
+      setBusy(ordersRefreshBtn, true, "Refreshing...");
       try {
-        const priceInputs = [...document.querySelectorAll('.price-input')];
-        const stockInputs = [...document.querySelectorAll('.stock-input')];
-        const byId = new Map();
-        for (const input of stockInputs) byId.set(Number(input.dataset.id), { id: Number(input.dataset.id), stock: Math.max(0, parseInt(input.value,10) || 0) });
-        for (const input of priceInputs) { const id = Number(input.dataset.id); const u = byId.get(id) || {id}; u.price = Math.max(0, parseInt(input.value,10) || 0); byId.set(id,u); }
-        const updates = [...byId.values()].filter(u => {
-          const p = products.find(x => x.id === u.id);
-          return p && (p.price !== u.price || p.stock !== u.stock);
-        });
-        if (!updates.length) { showToast('No changes.'); return; }
-        const data = await api('/api/products', { method:'PUT', body: JSON.stringify({ updates }) });
-        products = data.products;
-        renderProducts();
-        showToast('Saved.');
+        orders = await api("/api/orders");
+        loaded = true;
+        renderOrders();
+        showToast("Orders refreshed.");
       } catch (err) {
-        showToast('Save failed: ' + err.message);
+        showToast(err.message, true);
+      } finally {
+        setBusy(ordersRefreshBtn, false);
+      }
+    });
+
+    clearChangesBtn.addEventListener("click", () => {
+      dirtyIds.clear();
+      productsList.querySelectorAll("input[data-id]").forEach((input) => {
+        const product = products.find((p) => Number(p.id) === Number(input.dataset.id));
+        if (!product) return;
+        input.value = input.dataset.kind === "price" ? product.price : product.stock;
+      });
+      updateDirtyUI();
+      showToast("Changes discarded.");
+    });
+
+    productsList.addEventListener("input", (event) => {
+      const input = event.target;
+      if (!input.matches("input[data-id]")) return;
+      const id = Number(input.dataset.id);
+      const product = products.find((p) => Number(p.id) === id);
+      if (!product) return;
+      const priceEl = productsList.querySelector(`input[data-id="${id}"][data-kind="price"]`);
+      const stockEl = productsList.querySelector(`input[data-id="${id}"][data-kind="stock"]`);
+      const curPrice = priceEl ? Math.max(0, toInt(priceEl.value)) : toInt(product.price);
+      const curStock = stockEl ? Math.max(0, toInt(stockEl.value)) : toInt(product.stock);
+      if (curPrice === toInt(product.price) && curStock === toInt(product.stock)) {
+        dirtyIds.delete(id);
+      } else {
+        dirtyIds.add(id);
+      }
+      updateDirtyUI();
+    });
+
+    productsList.addEventListener("click", (event) => {
+      const reset = event.target.closest(".js-card-reset");
+      if (!reset) return;
+      const id = Number(reset.dataset.id);
+      const product = products.find((p) => Number(p.id) === id);
+      if (!product) return;
+      const priceInput = productsList.querySelector(`input[data-id="${id}"][data-kind="price"]`);
+      const stockInput = productsList.querySelector(`input[data-id="${id}"][data-kind="stock"]`);
+      if (priceInput) priceInput.value = product.price;
+      if (stockInput) stockInput.value = product.stock;
+      dirtyIds.delete(id);
+      updateDirtyUI();
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      const updates = collectUpdates();
+      if (!updates.length) {
+        dirtyIds.clear();
+        updateDirtyUI();
+        showToast("No changes to save.");
+        return;
+      }
+      setBusy(saveBtn, true, "Saving...");
+      try {
+        const data = await api("/api/products", { method: "PUT", body: JSON.stringify({ updates }) });
+        products.length = 0;
+        (Array.isArray(data.products) ? data.products : products).forEach((item) => products.push(item));
+        dirtyIds.clear();
+        renderProducts();
+        showToast("Saved.");
+      } catch (err) {
+        showToast(`Save failed: ${err.message}`, true);
+      } finally {
+        setBusy(saveBtn, false);
+      }
+    });
+
+    addProductForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setError(addError, "");
+      const payload = {
+        name: $("p-name").value.trim(),
+        mmName: $("p-mmName").value.trim(),
+        category: $("p-category").value,
+        concern: $("p-concern").value,
+        price: toInt($("p-price").value),
+        stock: toInt($("p-stock").value),
+        actives: $("p-actives").value.trim(),
+        description: $("p-description").value.trim()
+      };
+      if (!payload.name) {
+        setError(addError, "Name is required (at least 2 characters).");
+        $("p-name").focus();
+        return;
+      }
+      if (!Number.isInteger(payload.price) || payload.price < 0) {
+        setError(addError, "Price must be a whole number of 0 or more.");
+        $("p-price").focus();
+        return;
+      }
+      if (!Number.isInteger(payload.stock) || payload.stock < 0) {
+        setError(addError, "Stock must be a whole number of 0 or more.");
+        $("p-stock").focus();
+        return;
+      }
+      setBusy(addBtn, true, "Adding...");
+      try {
+        const data = await api("/api/products", { method: "POST", body: JSON.stringify(payload) });
+        products.length = 0;
+        (Array.isArray(data.products) ? data.products : products).forEach((item) => products.push(item));
+        loaded = true;
+        renderProducts();
+        addProductForm.reset();
+        showToast("Product added.");
+        setTab("products");
+      } catch (err) {
+        setError(addError, err.message || "Failed to add product.");
+      } finally {
+        setBusy(addBtn, false);
       }
     });
 
     if (adminToken) {
-      if (rememberMe) rememberMe.checked = !!localStorage.getItem('kodex-admin-token');
+      rememberMe.checked = localStorageUser();
       showPanel();
+    } else {
+      renderProducts();
+      renderOrders();
+      if (!storageAvailable) {
+        showToast("Browser storage is blocked, so you will need to log in on each visit.", true);
+      }
     }
   </script>
 </body>
