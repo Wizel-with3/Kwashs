@@ -71,15 +71,30 @@ const MIME_TYPES = new Map([
 ]);
 
 function securityHeaders(extra) {
-  return {
+  const base = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "SAMEORIGIN",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Cross-Origin-Resource-Policy": "same-origin",
-    "X-Permitted-Cross-Domain-Policies": "none",
-    ...(extra || {})
+    "X-Permitted-Cross-Domain-Policies": "none"
   };
+  if (IS_PRODUCTION) {
+    base["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
+    base["Content-Security-Policy"] = [
+      "default-src 'self'",
+      "script-src 'self' 'nonce-"+crypto.randomBytes(8).toString('hex')+"' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js",
+      "style-src 'self' 'nonce-"+crypto.randomBytes(8).toString('hex')+"' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: https: blob:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "form-action 'self'"
+    ].join("; ");
+  }
+  return { ...(base, ...extra || {}) };
 }
 
 function sendJson(res, statusCode, data) {
@@ -89,6 +104,25 @@ function sendJson(res, statusCode, data) {
     "Cache-Control": "no-store"
   }));
   res.end(body);
+}
+
+function generateSessionToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+function csrfToken() {
+  return crypto.randomBytes(16).toString("base64");
+}
+
+function requireCSRF(req, res) {
+  const expected = csrfToken();
+  const actual = req.headers["x-csrf-token"] || "";
+  if (actual !== expected) {
+    res.writeHead(403, securityHeaders({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }));
+    res.end(JSON.stringify({ error: "CSRF token mismatch." }));
+    return false;
+  }
+  return true;
 }
 
 function getClientIp(req) {
@@ -143,14 +177,18 @@ function cleanupSessions() {
     if (!s || now > s.expiresAt) adminSessions.delete(token);
   }
 }
+function generateSessionToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
 function createAdminSession() {
   cleanupSessions();
-  const token = randomUUID() + randomUUID().replace(/-/g, "");
+  const token = generateSessionToken();
   adminSessions.set(token, { expiresAt: Date.now() + SESSION_TTL_MS });
   return token;
 }
 function isAdminSession(req) {
-  const token = req.headers["x-admin-token"];
+  const token = req.headers["x-admin-token"] || (req.cookies?.get("x-admin-token") || null);
   if (typeof token !== "string" || !token || token.length > 200) return false;
   const s = adminSessions.get(token);
   if (!s) return false;
@@ -227,16 +265,50 @@ function readJsonFile(filePath, fallback) {
 
 function writeJsonFileAtomic(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const tmp = `${filePath}.${randomUUID()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+  let tmp;
+  try {
+    tmp = `${filePath}.${randomUUID()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+  } catch (err) {
+    console.error(`[write] Failed to write ${filePath}: ${err.message}`);
+    throw new Error(`Failed to write ${filePath} to disk: ${err.message}`);
+  }
   fs.renameSync(tmp, filePath);
 }
 
-let writeLock = Promise.resolve();
+let writeLocks = new Map(); // id -> { createdAt, releasedAt }
+
+function acquireLock(id) {
+  const now = Date.now();
+  let entry = writeLocks.get(id);
+  if (!entry || now <= entry.createdAt) {
+    entry = { createdAt: now, releasedAt: now };
+    writeLocks.set(id, entry);
+    return Promise.resolve();
+  }
+  return new Promise(resolve => setTimeout(() => {
+    entry.releasedAt = now;
+    writeLocks.delete(id);
+    resolve();
+  }, 200));
+}
+
+function releaseLock(id) {
+  const entry = writeLocks.get(id);
+  if (entry && entry.releasedAt > now) {
+    entry.releasedAt = now;
+    writeLocks.delete(id);
+  }
+}
+
 function withWriteLock(fn) {
-  const run = writeLock.then(fn, fn);
-  writeLock = run.then(() => undefined, () => undefined);
-  return run;
+  return acquireLock('global').then(entry => {
+    const run = () => fn();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { releaseLock('global'); resolve(); }, 50);
+      run();
+    });
+  });
 }
 
 function readProducts() {
@@ -455,6 +527,8 @@ async function serveFile(req, res, filePath) {
       "form-action 'self'"
     ].join("; ");
   }
+  const hsts = "max-age=31536000; includeSubDomains; preload";
+  res.setHeader("Strict-Transport-Security", hsts);
   res.writeHead(200, headers);
   if (req.method === "HEAD") { res.end(); return; }
   fs.createReadStream(filePath).pipe(res);

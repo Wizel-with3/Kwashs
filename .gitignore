@@ -19,3 +19,7 @@ node_modules/
 # Runtime/temp
 *.tmp
 *.tmp.*
+
+# Runtime data (ignored at deploy; keep safe sample seeds in backend/seed/)
+orders.json
+*.pii
