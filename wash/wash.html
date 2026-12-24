@@ -29,7 +29,7 @@
     }
   </script>
   <style>
-    body { background:#FAF8F5; color:#1f2e1f; }
+    body { background:#FAF8F5; color:#1f2e1f; overflow-x:hidden; }
     html,body { scrollbar-width:none; -ms-overflow-style:none; }
     html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; }
     .no-scrollbar::-webkit-scrollbar { display:none; }
@@ -37,28 +37,62 @@
     .animate-marquee { display:flex; width:max-content; animation:marquee 28s linear infinite; }
     @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
     .studio-frame { background:radial-gradient(circle at 50% 38%,#fff 0%,#f5f2ec 64%,#e8e3d9 100%); box-shadow:inset 0 0 36px rgba(45,66,45,.05); }
+
     /* Bootstrap compatibility */
-    .text-sage-900{color:#1f2e1f!important;} .text-sage-800{color:#2d422d!important;} .text-sage-600{color:#4a6b4a!important;} .text-cream{color:#FAF8F5!important;}
-    .bg-cream{background:#FAF8F5!important;} .bg-sage-100{background:#e3ebe3!important;} .bg-sage-800{background:#2d422d!important;} .bg-sage-900{background:#1f2e1f!important;} .bg-sand{background:#EBE5DC!important;}
+    .text-sage-900{color:#1f2e1f!important;}
+    .text-sage-800{color:#2d422d!important;}
+    .text-sage-600{color:#4a6b4a!important;}
+    .text-cream{color:#FAF8F5!important;}
+    .bg-cream{background:#FAF8F5!important;}
+    .bg-sage-50{background:#f4f7f4!important;}
+    .bg-sage-100{background:#e3ebe3!important;}
+    .bg-sage-800{background:#2d422d!important;}
+    .bg-sage-900{background:#1f2e1f!important;}
+    .bg-sand{background:#EBE5DC!important;}
     .border-sand{border-color:#EBE5DC!important;}
     a.text-sage-800:hover,a.text-sage-900:hover,.hover\:text-sage-900:hover{color:#1f2e1f!important;}
     .object-fit-cover{object-fit:cover;}
-    @media (max-width: 575.98px){
-      #cart-drawer{max-width:100% !important;}
-      .qv-actions{flex-direction:column; align-items:stretch !important;}
-      .qv-actions .btn{width:100%;}
+    .object-fit-contain{object-fit:contain;}
+    /* Myanmar language typography enhancements */
+    .my-text { line-height: 1.6; font-family: 'Noto Sans Myanmar', sans-serif; }
+    .my-heading { line-height: 1.3; font-weight: 600; }
+    .my-caption { font-size: 0.875rem; color: var(--kx-soft-muted); }
+    .my-bg { background: rgba(250,248,245,0.8); backdrop-filter: blur(4px); }
+    .my-border { border-color: var(--kx-border); }
+    .my-radius { border-radius: 0.75rem; }
+    /* Prevent layout-shifts with long Myanmar text */
+    h1, h2, h3, h4, h5, h6 { hyphens: auto; min-height: 1.2em; }
+    /* Scrollbar styles */
+    .scroll-y { overflow-y: auto; }
+    .scroll-y::-webkit-scrollbar { width: 6px; }
+    .scroll-y::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
+    /* Responsive refinements */
+    .brand-logo { font-size: clamp(1.35rem, 4vw, 1.9rem); }
+    .hero-image-wrap { max-width: 32rem; aspect-ratio: 4 / 5; }
+    .qv-modal-card, .checkout-modal-card { max-height: 92vh; overflow-y: auto; }
+    .qv-image-col { min-height: 220px; }
+
+    @media (max-width: 991.98px) {
+      .hero-image-wrap { max-width: 24rem; }
+    }
+    @media (max-width: 575.98px) {
+      .header-inner { min-height: 4.25rem !important; }
+      .hero-image-wrap { max-width: 20rem; aspect-ratio: 4 / 4.5; }
+      .qv-image-col { max-height: 260px; overflow: hidden; }
+      #cart-drawer { width: 100vw !important; }
+      .filter-bar { -webkit-overflow-scrolling: touch; }
     }
   </style>
 </head>
 <body class="font-sans antialiased">
 
   <!-- Header -->
-  <header class="sticky-top bg-cream/90 backdrop-blur-md border-bottom border-sand" style="z-index: 40; background: rgba(250,248,245,0.92);">
-    <div class="container-xl px-3 px-sm-4 px-lg-5">
-      <div class="d-flex justify-content-between align-items-center py-3 py-md-0" style="min-height: 5rem;">
+  <header class="sticky-top border-bottom border-sand" style="z-index: 40; background: rgba(250,248,245,0.92); backdrop-filter: blur(10px);">
+    <div class="container-xl px-2 px-sm-4 px-lg-5">
+      <div class="header-inner d-flex justify-content-between align-items-center py-2 py-md-0" style="min-height: 5rem;">
         <div class="d-flex align-items-center gap-2 gap-md-3">
           <button id="mobile-menu-btn" class="btn btn-link d-md-none p-2 text-sage-800 rounded-circle text-decoration-none" aria-label="Menu">
-            <i data-lucide="menu" class="w-6 h-6"></i>
+            <i data-lucide="menu" style="width:22px;height:22px;"></i>
           </button>
           <nav class="d-none d-md-flex gap-4 small fw-medium">
             <a href="#products" data-i18n="nav_shop" class="text-decoration-none text-sage-800 hover:text-sage-900">ပစ္စည်းများ</a>
@@ -66,50 +100,50 @@
           </nav>
         </div>
 
-        <a href="#" class="text-center d-flex flex-column align-items-center text-decoration-none mx-2">
-          <span class="font-serif fs-2 tracking-wider text-sage-900 fw-semibold lh-1">KODEX</span>
+        <a href="#" class="text-center d-flex flex-column align-items-center text-decoration-none mx-1">
+          <span class="brand-logo font-serif tracking-wider text-sage-900 fw-semibold lh-1">KODEX</span>
           <span class="text-sage-600" style="font-size:10px; letter-spacing:0.25em; text-transform:uppercase; margin-top:-2px;">Wash</span>
         </a>
 
         <div class="d-flex align-items-center gap-1 gap-sm-2">
-          <button id="lang-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3">EN</button>
+          <button id="lang-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;">EN</button>
           <button id="search-toggle-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Search">
-            <i data-lucide="search" class="w-5 h-5"></i>
+            <i data-lucide="search" style="width:19px;height:19px;"></i>
           </button>
           <button id="cart-toggle-btn" class="btn btn-link position-relative p-2 text-sage-900 rounded-circle" aria-label="Cart">
-            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-            <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-sage-800 text-cream" style="font-size:11px;">0</span>
+            <i data-lucide="shopping-bag" style="width:19px;height:19px;"></i>
+            <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-sage-800 text-cream" style="font-size:10px;">0</span>
           </button>
         </div>
       </div>
     </div>
 
-    <div id="mobile-menu" class="d-none d-md-none bg-cream border-bottom border-sand px-3 pt-2 pb-3">
-      <div class="container-xl px-1">
-        <a href="#products" class="d-block px-2 py-2 text-sage-900 text-decoration-none">ပစ္စည်းများ</a>
-        <a href="/order" class="d-block px-2 py-2 text-sage-900 text-decoration-none">Order Form</a>
+    <div id="mobile-menu" class="d-none d-md-none bg-cream border-top border-sand px-3 pt-2 pb-3">
+      <div class="container-xl px-1 d-flex flex-column gap-1">
+        <a href="#products" data-i18n="nav_shop" class="mobile-nav-link d-block px-2 py-2 text-sage-900 text-decoration-none fw-medium">ပစ္စည်းများ</a>
+        <a href="/order" class="mobile-nav-link d-block px-2 py-2 text-sage-900 text-decoration-none fw-medium">Order Form</a>
       </div>
     </div>
 
     <div id="search-bar-wrap" class="d-none border-top" style="border-color:#EBE5DC !important; background: rgba(250,248,245,0.96);">
-      <div class="container-lg px-3 py-3">
-        <div class="d-flex align-items-center gap-3">
-          <i data-lucide="search" class="w-4 h-4 text-sage-600"></i>
+      <div class="container-lg px-3 py-2 py-sm-3">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          <i data-lucide="search" class="text-sage-600 flex-shrink-0" style="width:18px;height:18px;"></i>
           <input id="product-search-input" type="text" placeholder="Search products..." class="form-control border-0 bg-transparent shadow-none px-0">
-          <button id="search-clear-btn" class="btn btn-sm btn-link text-sage-600 text-decoration-none">Clear</button>
+          <button id="search-clear-btn" class="btn btn-sm btn-link text-sage-600 text-decoration-none flex-shrink-0">Clear</button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="bg-sand/30 pt-4 pb-5 py-lg-5">
+  <section class="pt-4 pb-5 py-lg-5" style="background: rgba(235,229,220,0.3);">
     <div class="container-xl px-3 px-sm-4 px-lg-5">
       <div class="row g-4 g-lg-5 align-items-center">
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-6 order-2 order-lg-1">
           <div class="text-center text-lg-start mx-auto mx-lg-0" style="max-width: 40rem;">
             <span data-i18n="hero_badge" class="d-inline-block px-3 px-sm-4 py-2 rounded-pill bg-sage-100 text-sage-800 small fw-medium mb-3">100% သဘာဝအပင်ထွက် ပစ္စည်းစစ်စစ်</span>
-            <h1 data-i18n-html="hero_title" class="font-serif text-sage-900 lh-sm mb-3" style="font-size: clamp(2rem, 5vw, 3.75rem);">
+            <h1 data-i18n-html="hero_title" class="font-serif text-sage-900 lh-sm mb-3" style="font-size: clamp(1.6rem, 5vw, 3.75rem);">
               သင့်အသားအရေ၏ <br><span class="fst-italic text-sage-600">သဘာဝအလှတရား</span> ကို <br>ပြန်လည်ဖော်ထုတ်ပါ
             </h1>
             <p data-i18n="hero_desc" class="text-sage-800 mb-4 mx-auto mx-lg-0" style="max-width: 36rem; opacity:.82;">
@@ -117,12 +151,12 @@
             </p>
             <a href="#products" class="btn rounded-pill px-4 px-sm-5 py-3 text-cream border-0 d-inline-flex align-items-center gap-2" style="background:#1f2e1f;">
               <span data-i18n="hero_cta">အခုပဲ ဝယ်ယူမယ်</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
             </a>
           </div>
         </div>
-        <div class="col-12 col-lg-6">
-          <div class="mx-auto rounded-4 overflow-hidden shadow-lg" style="max-width: 32rem; aspect-ratio: 4 / 5;">
+        <div class="col-12 col-lg-6 order-1 order-lg-2">
+          <div class="hero-image-wrap mx-auto rounded-4 overflow-hidden shadow-lg w-100">
             <img src="img/all.jpeg" alt="KodeX Wash Collection" onerror="this.src='img/4set.jpeg'" class="w-100 h-100 object-fit-cover d-block">
           </div>
         </div>
@@ -136,13 +170,13 @@
       <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
         <div>
           <span class="small fw-semibold text-uppercase text-sage-600" style="letter-spacing:.12em;">Our Collection</span>
-          <h2 data-i18n="products_title" class="font-serif text-sage-900 mt-2 mb-0" style="font-size: clamp(1.75rem, 4vw, 2.5rem);">လူကြိုက်များဆုံး ပစ္စည်းများ</h2>
+          <h2 data-i18n="products_title" class="font-serif text-sage-900 mt-2 mb-0" style="font-size: clamp(1.6rem, 4vw, 2.5rem);">လူကြိုက်များဆုံး ပစ္စည်းများ</h2>
         </div>
-        <div class="d-flex gap-2 overflow-auto no-scrollbar pb-2">
-          <button data-category="all" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium text-cream border-0" style="background:#1f2e1f;">အားလုံး</button>
-          <button data-category="lotion" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Lotion</button>
-          <button data-category="wash" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Wash</button>
-          <button data-category="skincare" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Skincare</button>
+        <div class="filter-bar d-flex gap-2 overflow-auto no-scrollbar pb-1">
+          <button data-category="all" class="filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium text-cream border-0" style="background:#1f2e1f;">အားလုံး</button>
+          <button data-category="lotion" class="filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Lotion</button>
+          <button data-category="wash" class="filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Wash</button>
+          <button data-category="skincare" class="filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Skincare</button>
         </div>
       </div>
 
@@ -159,27 +193,27 @@
   </section>
 
   <!-- Quick View Modal -->
-  <div id="quick-view-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
-    <div class="bg-cream border rounded-4 w-100 overflow-hidden shadow-lg" style="max-width: 52rem; border-color:#EBE5DC !important;">
+  <div id="quick-view-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-2 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
+    <div class="qv-modal-card bg-cream border rounded-4 w-100 shadow-lg" style="max-width: 52rem; border-color:#EBE5DC !important;">
       <div class="row g-0">
-        <div class="col-12 col-sm-6 bg-sage-50" style="min-height: 260px;">
+        <div class="col-12 col-sm-6 bg-sage-50 qv-image-col">
           <div class="ratio ratio-1x1 h-100">
             <img id="qv-image" src="" alt="" class="w-100 h-100 object-fit-cover">
           </div>
         </div>
         <div class="col-12 col-sm-6">
-          <div class="p-4 p-md-4 d-flex flex-column justify-content-between h-100 gap-3">
+          <div class="p-3 p-sm-4 d-flex flex-column justify-content-between h-100 gap-3">
             <div>
               <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                 <span id="qv-tag" class="badge rounded-pill text-sage-900 fw-medium px-3 py-2" style="background:#e3ebe3; font-size:11px;"></span>
-                <button id="qv-close-btn" class="btn btn-sm btn-link text-sage-900 p-1" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <button id="qv-close-btn" class="btn btn-sm btn-link text-sage-900 p-1" aria-label="Close"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
               </div>
-              <h3 id="qv-title" class="font-serif fs-2 text-sage-900 mb-1"></h3>
+              <h3 id="qv-title" class="font-serif fs-3 fs-sm-2 text-sage-900 mb-1"></h3>
               <p id="qv-mm-name" class="small text-sage-600 mb-2"></p>
               <p id="qv-desc" class="small text-sage-800 mb-2" style="line-height:1.7; opacity:.85;"></p>
               <p class="small text-sage-600 mb-0"><span class="fw-semibold">Key Actives:</span> <span id="qv-actives"></span></p>
             </div>
-            <div class="d-flex align-items-center justify-content-between gap-3 pt-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
               <span id="qv-price" class="fs-5 fw-bold text-sage-900"></span>
               <button id="qv-add-btn" class="btn rounded-pill px-4 py-2 text-cream small fw-semibold border-0" style="background:#1f2e1f;">Add to Cart</button>
             </div>
@@ -205,12 +239,12 @@
   <!-- Cart Drawer -->
   <div id="cart-drawer-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-none" style="z-index:1050; background: rgba(31,46,31,.40); backdrop-filter: blur(4px); opacity:0; transition:opacity .3s;"></div>
   <aside id="cart-drawer" class="position-fixed top-0 end-0 h-100 bg-cream shadow-lg d-flex flex-column" style="z-index:1055; width:min(100vw, 28rem); transform: translateX(100%); transition: transform .3s;">
-    <div class="p-4 p-sm-4 border-bottom d-flex align-items-center justify-content-between gap-2" style="border-color:#EBE5DC !important;">
+    <div class="p-3 p-sm-4 border-bottom d-flex align-items-center justify-content-between gap-2" style="border-color:#EBE5DC !important;">
       <div class="d-flex align-items-center gap-2 gap-sm-3 flex-wrap">
-        <h2 data-i18n="cart_title" class="font-serif fs-3 text-sage-900 mb-0">ဈေးခြင်းတောင်း</h2>
+        <h2 data-i18n="cart_title" class="font-serif fs-4 fs-sm-3 text-sage-900 mb-0">ဈေးခြင်းတောင်း</h2>
         <button id="cart-history-btn" class="btn btn-sm rounded-pill border text-sage-800" style="border-color:#EBE5DC !important; font-size:11px; font-weight:600;">History</button>
       </div>
-      <button id="cart-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close cart"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <button id="cart-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close cart"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
     </div>
     <div id="cart-items-container" class="flex-grow-1 overflow-auto p-3 p-sm-4 d-flex flex-column gap-3"></div>
     <div id="cart-history-panel" class="d-none flex-grow-1 overflow-auto p-3 p-sm-4 border-top" style="border-color:#EBE5DC !important; background: rgba(255,255,255,.4);">
@@ -220,10 +254,10 @@
       </div>
       <div id="cart-history-list" class="d-flex flex-column gap-3"></div>
     </div>
-    <div class="p-4 border-top" style="border-color:#EBE5DC !important; background: rgba(255,255,255,.6);">
+    <div class="p-3 p-sm-4 border-top" style="border-color:#EBE5DC !important; background: rgba(255,255,255,.6);">
       <div class="d-flex justify-content-between align-items-center text-sage-900 mb-3">
         <span data-i18n="subtotal" class="small fw-medium">စုစုပေါင်း</span>
-        <span id="cart-subtotal" class="fs-4 fw-bold font-serif">0 MMK</span>
+        <span id="cart-subtotal" class="fs-5 fs-sm-4 fw-bold font-serif">0 MMK</span>
       </div>
       <button id="checkout-btn" data-i18n="checkout_btn" class="btn w-100 rounded-pill py-3 text-cream fw-medium border-0" style="background:#1f2e1f;">အော်ဒါတင်မည်</button>
     </div>
@@ -231,21 +265,21 @@
 
   <!-- Toast -->
   <div id="toast" class="position-fixed start-50 translate-middle-x text-cream px-4 py-3 rounded-pill shadow-lg d-flex align-items-center gap-2 small fw-medium" style="bottom:1.5rem; z-index:1060; background:#1f2e1f; transform: translate(-50%, 6rem); opacity:0; transition:all .3s; pointer-events:none; max-width: calc(100vw - 2rem);">
-    <i data-lucide="check-circle-2" class="text-success" style="width:20px;height:20px;"></i>
+    <i data-lucide="check-circle-2" class="text-success flex-shrink-0" style="width:20px;height:20px;"></i>
     <span id="toast-message">Done</span>
   </div>
 
   <!-- Checkout Modal -->
-  <div id="checkout-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
-    <div class="bg-cream border rounded-4 w-100 overflow-hidden shadow-lg" style="max-width: 32rem; border-color:#EBE5DC !important;">
-      <div class="p-4 border-bottom d-flex align-items-start justify-content-between gap-3" style="border-color:#EBE5DC !important;">
+  <div id="checkout-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-2 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
+    <div class="checkout-modal-card bg-cream border rounded-4 w-100 shadow-lg" style="max-width: 32rem; border-color:#EBE5DC !important;">
+      <div class="p-3 p-sm-4 border-bottom d-flex align-items-start justify-content-between gap-3" style="border-color:#EBE5DC !important;">
         <div>
-          <h2 class="font-serif fs-3 text-sage-900 mb-1">အော်ဒါအချက်အလက်</h2>
+          <h2 class="font-serif fs-4 fs-sm-3 text-sage-900 mb-1">အော်ဒါအချက်အလက်</h2>
           <p class="small text-sage-600 mb-0">ပို့ဆောင်ရန် အချက်အလက်ဖြည့်ပါ</p>
         </div>
-        <button id="checkout-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="checkout-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
       </div>
-      <form id="checkout-form" class="p-4">
+      <form id="checkout-form" class="p-3 p-sm-4">
         <div class="mb-3">
           <label class="form-label small fw-medium text-sage-800">နာမည်</label>
           <input id="cust-name" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="သင့်နာမည်">
@@ -276,9 +310,6 @@
   </div>
 
   <script>
-    // Products are loaded from the server (single source of truth: backend/data/products.json).
-    // There is intentionally no stale inline copy here; if the API is unreachable we
-    // fall back to the read-only /data/products.json endpoint, then show an empty state.
     let products = [];
     let cart = [];
     let currentCategory = 'all';
@@ -292,7 +323,7 @@
         nav_shop: "ပစ္စည်းများ", nav_ingredients: "ပါဝင်ပစ္စည်း", cart_title: "ဈေးခြင်းတောင်း",
         subtotal: "စုစုပေါင်း", checkout_btn: "အော်ဒါတင်မည်",
         hero_badge: "100% သဘာဝအပင်ထွက် ပစ္စည်းစစ်စစ်",
-        hero_title: 'သင့်အသားအရေ၏ <br><span class="italic text-sage-600">သဘာဝအလှတရား</span> ကို <br>ပြန်လည်ဖော်ထုတ်ပါ',
+        hero_title: 'သင့်အသားအရေ၏ <br><span class="fst-italic text-sage-600">သဘာဝအလှတရား</span> ကို <br>ပြန်လည်ဖော်ထုတ်ပါ',
         hero_desc: "ဓာတုပစ္စည်းကင်းစင်ပြီး Sensitive အသားအရေပိုင်ရှင်များပင် စိတ်ချစွာ အသုံးပြုနိုင်သည့် Premium Botanical Skincare Collection။",
         hero_cta: "အခုပဲ ဝယ်ယူမယ်", products_title: "လူကြိုက်များဆုံး ပစ္စည်းများ",
         concern_label: "အသားအရေ လိုအပ်ချက်:", add_to_cart: "ခြင်းထဲထည့်မည်",
@@ -303,7 +334,7 @@
         nav_shop: "Shop", nav_ingredients: "Ingredients", cart_title: "Shopping Cart",
         subtotal: "Subtotal", checkout_btn: "Checkout",
         hero_badge: "100% Pure Botanical Ingredients",
-        hero_title: 'Rediscover Your Skin\'s <br><span class="italic text-sage-600">Natural Radiance</span>',
+        hero_title: 'Rediscover Your Skin\'s <br><span class="fst-italic text-sage-600">Natural Radiance</span>',
         hero_desc: "Chemical-free premium botanical skincare collection for sensitive skin.",
         hero_cta: "Shop Now", products_title: "Our Bestsellers",
         concern_label: "Skin Concern:", add_to_cart: "Add to Cart",
@@ -457,11 +488,11 @@
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         filterBtns.forEach((b) => {
-          b.className = 'filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800';
+          b.className = 'filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium bg-white text-sage-800';
           b.style.background = '';
           b.style.border = '1px solid #EBE5DC';
         });
-        btn.className = 'filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium text-cream border-0';
+        btn.className = 'filter-btn btn rounded-pill text-nowrap px-3 px-sm-4 py-2 small fw-medium text-cream border-0';
         btn.style.background = '#1f2e1f';
         btn.style.border = '';
         currentCategory = btn.dataset.category;
@@ -556,7 +587,7 @@
       } else {
         cartItemsContainer.innerHTML = cart.map((item) => `
           <div class="d-flex gap-3 bg-white p-3 rounded-4 border" style="border-color:rgba(235,229,220,.7)!important;">
-            <img src="${esc(item.studio || item.image || '')}" alt="${esc(item.name)}" onerror="this.src='https://placehold.co/200x240/f4f7f4/1f2e1f?text=No+Image'" class="rounded-3 bg-sage-50 flex-shrink-0" style="width:80px;height:96px;object-fit:cover;">
+            <img src="${esc(item.studio || item.image || '')}" alt="${esc(item.name)}" onerror="this.src='https://placehold.co/200x240/f4f7f4/1f2e1f?text=No+Image'" class="rounded-3 bg-sage-50 flex-shrink-0" style="width:72px;height:88px;object-fit:cover;">
             <div class="flex-grow-1 d-flex flex-column justify-content-between min-w-0">
               <div>
                 <h4 class="font-serif small fw-semibold text-sage-900 text-truncate mb-1">${esc(item.name)}</h4>
@@ -576,7 +607,6 @@
       lucide.createIcons();
     }
 
-    // Order history (local convenience; source of truth is backend)
     const ORDER_HISTORY_KEY = 'kodex-order-history';
     function loadOrderHistory() {
       try {
@@ -711,6 +741,9 @@
     });
 
     mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('d-none'));
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('d-none'));
+    });
 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadProducts();
@@ -721,4 +754,3 @@
   </script>
 </body>
 </html>
-
