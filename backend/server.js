@@ -80,11 +80,12 @@ function securityHeaders(extra) {
     "X-Permitted-Cross-Domain-Policies": "none"
   };
   if (IS_PRODUCTION) {
+    const cspNonce = nodeCrypto.randomBytes(8).toString("hex");
     base["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
     base["Content-Security-Policy"] = [
       "default-src 'self'",
-      "script-src 'self' 'nonce-"+crypto.randomBytes(8).toString('hex')+"' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js",
-      "style-src 'self' 'nonce-"+crypto.randomBytes(8).toString('hex')+"' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+      `script-src 'self' 'nonce-${cspNonce}' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js`,
+      `style-src 'self' 'nonce-${cspNonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net`,
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: https: blob:",
       "connect-src 'self'",
@@ -106,8 +107,9 @@ function sendJson(res, statusCode, data) {
   res.end(body);
 }
 
+
 function generateSessionToken() {
-  return crypto.randomBytes(32).toString("hex");
+  return nodeCrypto.randomBytes(32).toString("hex");
 }
 
 function csrfToken() {
@@ -159,7 +161,7 @@ function safeEqual(a, b) {
   const aa = Buffer.from(String(a || ""), "utf8");
   const bb = Buffer.from(String(b || ""), "utf8");
   if (aa.length !== bb.length) {
-    try { timingSafeEqual(aa, aa); } catch {}
+    try { timingSafeEqual(aa, aa); } catch { }
     return false;
   }
   try { return timingSafeEqual(aa, bb); } catch { return false; }
@@ -475,7 +477,7 @@ async function sendTelegramNotification(message) {
       },
       timeout: 5000
     }, (res) => {
-      res.on("data", () => {});
+      res.on("data", () => { });
       res.on("end", resolve);
     });
     req.on("timeout", () => { req.destroy(); resolve(); });
@@ -494,7 +496,7 @@ function notifyNewOrder(order) {
     `Total: ${Number(order.total).toLocaleString("en-US")} MMK`,
     `Items: ${order.items.map(i => `${sanitizeForTelegram(i.name)} x${i.qty}`).join(", ")}`
   ];
-  sendTelegramNotification(lines.join("\n")).catch(() => {});
+  sendTelegramNotification(lines.join("\n")).catch(() => { });
 }
 
 async function serveFile(req, res, filePath) {
@@ -596,7 +598,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-if (pathname === "/api/products" && req.method === "GET") {
+    if (pathname === "/api/products" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-read" })) return;
       sendJson(res, 200, readProducts());
       return;
