@@ -5,6 +5,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { randomUUID, timingSafeEqual } = require("node:crypto");
 const https = require("node:https");
+const nodeCrypto = require("node:crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 
