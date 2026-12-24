@@ -18,7 +18,6 @@ function loadEnvFile(filePath) {
       const m = trimmed.match(/^([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/);
       if (!m) continue;
       const key = m[1];
-      // Never override real process env (Render/host env wins).
       if (process.env[key] !== undefined && process.env[key] !== "") continue;
       let value = m[2] || "";
       if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
@@ -31,7 +30,6 @@ function loadEnvFile(filePath) {
   }
 }
 
-// Load local .env files only as fallback; process env always takes precedence.
 loadEnvFile(path.join(ROOT, ".env"));
 loadEnvFile(path.join(__dirname, ".env"));
 
@@ -45,7 +43,8 @@ const ORDERS_SEED_PATH = path.join(__dirname, "seed", "orders.json");
 const IMAGE_DIR = path.join(PUBLIC_DIR, "img");
 const MAX_BODY_BYTES = 256 * 1024;
 const PORT_RAW = process.env.PORT || "3000";
-const PORT = Number.parseInt(PORT_RAW, 10);
+const PORT_PARSED = Number.parseInt(PORT_RAW, 10);
+const PORT = Number.isInteger(PORT_PARSED) && PORT_PARSED >= 1 && PORT_PARSED <= 65535 ? PORT_PARSED : 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_PASSCODE = String(process.env.ADMIN_PASSCODE || "");
 const TELEGRAM_BOT_TOKEN = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
@@ -54,7 +53,7 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
-if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+if (!Number.isInteger(PORT_PARSED) || PORT_PARSED < 1 || PORT_PARSED > 65535) {
   console.error(`[config] Invalid PORT "${PORT_RAW}"; falling back to 3000.`);
 }
 
@@ -89,7 +88,7 @@ function securityHeaders(extra) {
       `style-src 'self' 'nonce-${cspNonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net`,
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: https: blob:",
-      "connect-src 'self'",
+      "connect-src 'self' https://cdn.jsdelivr.net",
       "object-src 'none'",
       "frame-ancestors 'self'",
       "base-uri 'self'",
@@ -108,24 +107,26 @@ function sendJson(res, statusCode, data) {
   res.end(body);
 }
 
-
 function generateSessionToken() {
   return nodeCrypto.randomBytes(32).toString("hex");
 }
 
-function csrfToken() {
-  return crypto.randomBytes(16).toString("base64");
-}
-
-function requireCSRF(req, res) {
-  const expected = csrfToken();
-  const actual = req.headers["x-csrf-token"] || "";
-  if (actual !== expected) {
-    res.writeHead(403, securityHeaders({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }));
-    res.end(JSON.stringify({ error: "CSRF token mismatch." }));
-    return false;
+function parseCookies(req) {
+  const header = req.headers.cookie;
+  const map = new Map();
+  if (typeof header !== "string" || !header) return map;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try {
+      map.set(k, decodeURIComponent(v));
+    } catch {
+      map.set(k, v);
+    }
   }
-  return true;
+  return map;
 }
 
 function getClientIp(req) {
@@ -136,7 +137,6 @@ function getClientIp(req) {
   return (req.socket && req.socket.remoteAddress) || "unknown";
 }
 
-// Simple in-memory rate limiter (per IP, per window)
 const rateBuckets = new Map();
 function rateLimit(req, res, { windowMs, max, key }) {
   const now = Date.now();
@@ -146,7 +146,6 @@ function rateLimit(req, res, { windowMs, max, key }) {
   if (!b || now > b.resetAt) b = { count: 0, resetAt: now + windowMs };
   b.count += 1;
   rateBuckets.set(bucketKey, b);
-  // opportunistic cleanup
   if (rateBuckets.size > 5000) {
     for (const [k, v] of rateBuckets) if (now > v.resetAt) rateBuckets.delete(k);
   }
@@ -172,16 +171,12 @@ function isAdminPassConfigured() {
   return typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12;
 }
 
-// In-memory admin sessions (cleared on restart)
 const adminSessions = new Map();
 function cleanupSessions() {
   const now = Date.now();
   for (const [token, s] of adminSessions) {
     if (!s || now > s.expiresAt) adminSessions.delete(token);
   }
-}
-function generateSessionToken() {
-  return crypto.randomBytes(32).toString("hex");
 }
 
 function createAdminSession() {
@@ -190,16 +185,23 @@ function createAdminSession() {
   adminSessions.set(token, { expiresAt: Date.now() + SESSION_TTL_MS });
   return token;
 }
+
 function isAdminSession(req) {
-  const token = req.headers["x-admin-token"] || (req.cookies?.get("x-admin-token") || null);
+  const cookies = parseCookies(req);
+  const token = req.headers["x-admin-token"] || cookies.get("x-admin-token") || null;
   if (typeof token !== "string" || !token || token.length > 200) return false;
   const s = adminSessions.get(token);
   if (!s) return false;
-  if (Date.now() > s.expiresAt) { adminSessions.delete(token); return false; }
+  if (Date.now() > s.expiresAt) {
+    adminSessions.delete(token);
+    return false;
+  }
   return true;
 }
+
 function revokeAdminSession(req) {
-  const token = req.headers["x-admin-token"];
+  const cookies = parseCookies(req);
+  const token = req.headers["x-admin-token"] || cookies.get("x-admin-token");
   if (typeof token === "string" && token) adminSessions.delete(token);
 }
 
@@ -219,7 +221,6 @@ function isTrustedOrigin(req) {
   try {
     const o = new URL(origin);
     const host = String(req.headers.host || "").toLowerCase();
-    // Allow same host. In production behind proxy, HOST header should be the public host.
     return o.host.toLowerCase() === host;
   } catch {
     return false;
@@ -272,46 +273,19 @@ function writeJsonFileAtomic(filePath, data) {
   try {
     tmp = `${filePath}.${randomUUID()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+    fs.renameSync(tmp, filePath);
   } catch (err) {
+    try { if (tmp && fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch { }
     console.error(`[write] Failed to write ${filePath}: ${err.message}`);
     throw new Error(`Failed to write ${filePath} to disk: ${err.message}`);
   }
-  fs.renameSync(tmp, filePath);
 }
 
-let writeLocks = new Map(); // id -> { createdAt, releasedAt }
-
-function acquireLock(id) {
-  const now = Date.now();
-  let entry = writeLocks.get(id);
-  if (!entry || now <= entry.createdAt) {
-    entry = { createdAt: now, releasedAt: now };
-    writeLocks.set(id, entry);
-    return Promise.resolve();
-  }
-  return new Promise(resolve => setTimeout(() => {
-    entry.releasedAt = now;
-    writeLocks.delete(id);
-    resolve();
-  }, 200));
-}
-
-function releaseLock(id) {
-  const entry = writeLocks.get(id);
-  if (entry && entry.releasedAt > now) {
-    entry.releasedAt = now;
-    writeLocks.delete(id);
-  }
-}
-
+let writeQueue = Promise.resolve();
 function withWriteLock(fn) {
-  return acquireLock('global').then(entry => {
-    const run = () => fn();
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { releaseLock('global'); resolve(); }, 50);
-      run();
-    });
-  });
+  const task = writeQueue.then(() => fn());
+  writeQueue = task.then(() => undefined, () => undefined);
+  return task;
 }
 
 function readProducts() {
@@ -319,15 +293,12 @@ function readProducts() {
   if (!Array.isArray(data)) throw new Error("products.json is invalid");
   return data;
 }
+
 function readOrders() {
   const data = readJsonFile(ORDERS_PATH, []);
   return Array.isArray(data) ? data : [];
 }
 
-// Idempotent first-boot seeding. On a Render persistent disk the mounted data
-// directory may be empty (new disk or fresh mount), so copy the tracked seed
-// files in ONLY when the runtime file is missing or not a usable non-empty
-// array. Existing data is never overwritten.
 function isUsableArrayFile(filePath) {
   try {
     const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -336,6 +307,7 @@ function isUsableArrayFile(filePath) {
     return false;
   }
 }
+
 function seedFrom(prodSeed, ordersSeed) {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -357,12 +329,10 @@ function seedFrom(prodSeed, ordersSeed) {
       fs.copyFileSync(seed, target);
       console.log(`[seed] Initialized ${path.basename(target)} from seed (${label}).`);
     } catch (err) {
-      // Non-fatal: keep the process alive; the API will report the data problem.
       console.error(`[seed] Failed to initialize ${path.basename(target)}: ${err.message}`);
     }
   }
 }
-
 
 function validateNewProduct(body, products) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -489,7 +459,6 @@ async function sendTelegramNotification(message) {
 }
 
 function notifyNewOrder(order) {
-  // No customer PII in notification (no phone/address/name).
   const lines = [
     "New order received",
     `Order: ${order.id}`,
@@ -515,7 +484,6 @@ async function serveFile(req, res, filePath) {
     "Content-Type": type,
     "Cache-Control": "no-cache"
   });
-  // HTML gets a basic CSP
   if (type.startsWith("text/html")) {
     headers["Content-Security-Policy"] = [
       "default-src 'self'",
@@ -523,15 +491,14 @@ async function serveFile(req, res, filePath) {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: https: blob:",
-      "connect-src 'self'",
+      "connect-src 'self' https://cdn.jsdelivr.net",
       "object-src 'none'",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'"
     ].join("; ");
   }
-  const hsts = "max-age=31536000; includeSubDomains; preload";
-  res.setHeader("Strict-Transport-Security", hsts);
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   res.writeHead(200, headers);
   if (req.method === "HEAD") { res.end(); return; }
   fs.createReadStream(filePath).pipe(res);
@@ -549,21 +516,19 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     const pathname = url.pathname;
 
-    // Basic request method guard for API
     if (pathname.startsWith("/api/")) {
       const allowed = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "OPTIONS"]);
       if (!allowed.has(req.method)) {
-        res.setHeader("Allow", "GET, HEAD, POST, PUT, PATCH");
+        res.setHeader("Allow", "GET, HEAD, POST, PUT, PATCH, OPTIONS");
         sendJson(res, 405, { error: "Method not allowed." });
         return;
       }
       if (req.method === "OPTIONS") {
-        res.writeHead(204, securityHeaders({ "Allow": "GET, HEAD, POST, PUT, PATCH" }));
+        res.writeHead(204, securityHeaders({ "Allow": "GET, HEAD, POST, PUT, PATCH, OPTIONS" }));
         res.end();
         return;
       }
-      // CSRF hardening for state-changing API calls
-      if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      if (["POST", "PUT", "PATCH"].includes(req.method)) {
         if (!requireTrustedOrigin(req, res)) return;
       }
     }
@@ -573,7 +538,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Admin auth check
     if (pathname === "/api/admin/login" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-login" })) return;
       if (!isAdminPassConfigured()) {
@@ -605,8 +569,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Read-only static view of the product catalog for the storefront's offline
-    // fallback. Same file the API reads, so it can never drift from /api/products.
     if (pathname === "/data/products.json" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-static" })) return;
       sendJson(res, 200, readProducts());
@@ -628,7 +590,6 @@ const server = http.createServer(async (req, res) => {
         const byId = new Map(products.map(p => [Number(p.id), p]));
         const order = validateOrder(body, byId);
 
-        // Deduct stock and persist
         for (const item of order.items) {
           const p = byId.get(item.id);
           p.stock = Math.max(0, (Number(p.stock) || 0) - item.qty);
@@ -643,7 +604,6 @@ const server = http.createServer(async (req, res) => {
           ...order
         };
         orders.unshift(saved);
-        // Cap stored orders to prevent unbounded growth
         if (orders.length > 500) orders.length = 500;
         writeJsonFileAtomic(ORDERS_PATH, orders);
         return { saved, products };
@@ -677,7 +637,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-
     if (pathname === "/api/products" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 40, key: "admin-products-create" })) return;
       if (!requireAdmin(req, res)) return;
@@ -692,6 +651,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 201, { ok: true, product: result.product, products: result.products });
       return;
     }
+
     if (pathname === "/api/products" && req.method === "PUT") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 40, key: "admin-products-update" })) return;
       if (!requireAdmin(req, res)) return;
@@ -743,7 +703,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Static routing
     if (pathname === "/" || pathname === "/index.html") {
       await serveFile(req, res, path.join(PUBLIC_DIR, "wash.html"));
       return;
@@ -771,7 +730,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Serve wash public files (wash.html, assets if any)
     const rel = pathname.replace(/^\/+/, "");
     const target = safeJoin(PUBLIC_DIR, rel);
     if (target) {
@@ -787,7 +745,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Seed missing/empty data on boot (e.g. fresh Render persistent disk).
 seedFrom(PRODUCTS_SEED_PATH, ORDERS_SEED_PATH);
 
 server.requestTimeout = 30_000;
@@ -813,6 +770,3 @@ server.listen(PORT, HOST, () => {
   console.log(`Admin panel: http://${HOST}:${PORT}/admin`);
   console.log(`Data directory: ${path.relative(process.cwd(), DATA_DIR) || DATA_DIR}`);
 });
-
-
-
