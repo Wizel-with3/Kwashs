@@ -1,0 +1,14 @@
+{
+  "name": "kodex-wash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KodeX Wash storefront, ordering, and admin API",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed:check": "node scripts/seed-check.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

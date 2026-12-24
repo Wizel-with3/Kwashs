@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="my" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KodeX Wash | Luxury Skincare & Beauty</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+            serif: ['Playfair Display', 'Noto Sans Myanmar', 'serif'],
+          },
+          colors: {
+            sage: { 50:'#f4f7f4',100:'#e3ebe3',200:'#c7d8c7',600:'#4a6b4a',800:'#2d422d',900:'#1f2e1f' },
+            cream: '#FAF8F5',
+            sand: '#EBE5DC'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background:#FAF8F5; color:#1f2e1f; }
+    html,body { scrollbar-width:none; -ms-overflow-style:none; }
+    html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    .animate-marquee { display:flex; width:max-content; animation:marquee 28s linear infinite; }
+    @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .studio-frame { background:radial-gradient(circle at 50% 38%,#fff 0%,#f5f2ec 64%,#e8e3d9 100%); box-shadow:inset 0 0 36px rgba(45,66,45,.05); }
+    /* Bootstrap compatibility */
+    .text-sage-900{color:#1f2e1f!important;} .text-sage-800{color:#2d422d!important;} .text-sage-600{color:#4a6b4a!important;} .text-cream{color:#FAF8F5!important;}
+    .bg-cream{background:#FAF8F5!important;} .bg-sage-100{background:#e3ebe3!important;} .bg-sage-800{background:#2d422d!important;} .bg-sage-900{background:#1f2e1f!important;} .bg-sand{background:#EBE5DC!important;}
+    .border-sand{border-color:#EBE5DC!important;}
+    a.text-sage-800:hover,a.text-sage-900:hover,.hover\:text-sage-900:hover{color:#1f2e1f!important;}
+    .object-fit-cover{object-fit:cover;}
+    @media (max-width: 575.98px){
+      #cart-drawer{max-width:100% !important;}
+      .qv-actions{flex-direction:column; align-items:stretch !important;}
+      .qv-actions .btn{width:100%;}
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Header -->
+  <header class="sticky-top bg-cream/90 backdrop-blur-md border-bottom border-sand" style="z-index: 40; background: rgba(250,248,245,0.92);">
+    <div class="container-xl px-3 px-sm-4 px-lg-5">
+      <div class="d-flex justify-content-between align-items-center py-3 py-md-0" style="min-height: 5rem;">
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <button id="mobile-menu-btn" class="btn btn-link d-md-none p-2 text-sage-800 rounded-circle text-decoration-none" aria-label="Menu">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+          <nav class="d-none d-md-flex gap-4 small fw-medium">
+            <a href="#products" data-i18n="nav_shop" class="text-decoration-none text-sage-800 hover:text-sage-900">ပစ္စည်းများ</a>
+            <a href="/order" class="text-decoration-none text-sage-800 hover:text-sage-900">Order Form</a>
+          </nav>
+        </div>
+
+        <a href="#" class="text-center d-flex flex-column align-items-center text-decoration-none mx-2">
+          <span class="font-serif fs-2 tracking-wider text-sage-900 fw-semibold lh-1">KODEX</span>
+          <span class="text-sage-600" style="font-size:10px; letter-spacing:0.25em; text-transform:uppercase; margin-top:-2px;">Wash</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-1 gap-sm-2">
+          <button id="lang-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3">EN</button>
+          <button id="search-toggle-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Search">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+          <button id="cart-toggle-btn" class="btn btn-link position-relative p-2 text-sage-900 rounded-circle" aria-label="Cart">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-sage-800 text-cream" style="font-size:11px;">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="d-none d-md-none bg-cream border-bottom border-sand px-3 pt-2 pb-3">
+      <div class="container-xl px-1">
+        <a href="#products" class="d-block px-2 py-2 text-sage-900 text-decoration-none">ပစ္စည်းများ</a>
+        <a href="/order" class="d-block px-2 py-2 text-sage-900 text-decoration-none">Order Form</a>
+      </div>
+    </div>
+
+    <div id="search-bar-wrap" class="d-none border-top" style="border-color:#EBE5DC !important; background: rgba(250,248,245,0.96);">
+      <div class="container-lg px-3 py-3">
+        <div class="d-flex align-items-center gap-3">
+          <i data-lucide="search" class="w-4 h-4 text-sage-600"></i>
+          <input id="product-search-input" type="text" placeholder="Search products..." class="form-control border-0 bg-transparent shadow-none px-0">
+          <button id="search-clear-btn" class="btn btn-sm btn-link text-sage-600 text-decoration-none">Clear</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bg-sand/30 pt-4 pb-5 py-lg-5">
+    <div class="container-xl px-3 px-sm-4 px-lg-5">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-12 col-lg-6">
+          <div class="text-center text-lg-start mx-auto mx-lg-0" style="max-width: 40rem;">
+            <span data-i18n="hero_badge" class="d-inline-block px-3 px-sm-4 py-2 rounded-pill bg-sage-100 text-sage-800 small fw-medium mb-3">100% သဘာဝအပင်ထွက် ပစ္စည်းစစ်စစ်</span>
+            <h1 data-i18n-html="hero_title" class="font-serif text-sage-900 lh-sm mb-3" style="font-size: clamp(2rem, 5vw, 3.75rem);">
+              သင့်အသားအရေ၏ <br><span class="fst-italic text-sage-600">သဘာဝအလှတရား</span> ကို <br>ပြန်လည်ဖော်ထုတ်ပါ
+            </h1>
+            <p data-i18n="hero_desc" class="text-sage-800 mb-4 mx-auto mx-lg-0" style="max-width: 36rem; opacity:.82;">
+              ဓာတုပစ္စည်းကင်းစင်ပြီး Sensitive အသားအရေပိုင်ရှင်များပင် စိတ်ချစွာ အသုံးပြုနိုင်သည့် Premium Botanical Skincare Collection။
+            </p>
+            <a href="#products" class="btn rounded-pill px-4 px-sm-5 py-3 text-cream border-0 d-inline-flex align-items-center gap-2" style="background:#1f2e1f;">
+              <span data-i18n="hero_cta">အခုပဲ ဝယ်ယူမယ်</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="mx-auto rounded-4 overflow-hidden shadow-lg" style="max-width: 32rem; aspect-ratio: 4 / 5;">
+            <img src="img/all.jpeg" alt="KodeX Wash Collection" onerror="this.src='img/4set.jpeg'" class="w-100 h-100 object-fit-cover d-block">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section id="products" class="py-4 py-lg-5">
+    <div class="container-xl px-3 px-sm-4 px-lg-5">
+      <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+        <div>
+          <span class="small fw-semibold text-uppercase text-sage-600" style="letter-spacing:.12em;">Our Collection</span>
+          <h2 data-i18n="products_title" class="font-serif text-sage-900 mt-2 mb-0" style="font-size: clamp(1.75rem, 4vw, 2.5rem);">လူကြိုက်များဆုံး ပစ္စည်းများ</h2>
+        </div>
+        <div class="d-flex gap-2 overflow-auto no-scrollbar pb-2">
+          <button data-category="all" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium text-cream border-0" style="background:#1f2e1f;">အားလုံး</button>
+          <button data-category="lotion" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Lotion</button>
+          <button data-category="wash" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Wash</button>
+          <button data-category="skincare" class="filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800" style="border:1px solid #EBE5DC;">Skincare</button>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-4 small">
+        <span class="text-sage-600 fw-medium me-1" data-i18n="concern_label">Skin Concern:</span>
+        <button data-concern="all" class="concern-btn btn btn-sm rounded-pill px-3 py-1 bg-sage-100 text-sage-900 fw-medium border-0">All</button>
+        <button data-concern="brightening" class="concern-btn btn btn-sm rounded-pill px-3 py-1 text-sage-800 bg-white" style="border:1px solid #EBE5DC;">Brightening</button>
+        <button data-concern="hydration" class="concern-btn btn btn-sm rounded-pill px-3 py-1 text-sage-800 bg-white" style="border:1px solid #EBE5DC;">Hydration</button>
+        <button data-concern="soothing" class="concern-btn btn btn-sm rounded-pill px-3 py-1 text-sage-800 bg-white" style="border:1px solid #EBE5DC;">Soothing</button>
+      </div>
+
+      <div id="product-grid" class="row g-3 g-md-4"></div>
+    </div>
+  </section>
+
+  <!-- Quick View Modal -->
+  <div id="quick-view-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
+    <div class="bg-cream border rounded-4 w-100 overflow-hidden shadow-lg" style="max-width: 52rem; border-color:#EBE5DC !important;">
+      <div class="row g-0">
+        <div class="col-12 col-sm-6 bg-sage-50" style="min-height: 260px;">
+          <div class="ratio ratio-1x1 h-100">
+            <img id="qv-image" src="" alt="" class="w-100 h-100 object-fit-cover">
+          </div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="p-4 p-md-4 d-flex flex-column justify-content-between h-100 gap-3">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span id="qv-tag" class="badge rounded-pill text-sage-900 fw-medium px-3 py-2" style="background:#e3ebe3; font-size:11px;"></span>
+                <button id="qv-close-btn" class="btn btn-sm btn-link text-sage-900 p-1" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <h3 id="qv-title" class="font-serif fs-2 text-sage-900 mb-1"></h3>
+              <p id="qv-mm-name" class="small text-sage-600 mb-2"></p>
+              <p id="qv-desc" class="small text-sage-800 mb-2" style="line-height:1.7; opacity:.85;"></p>
+              <p class="small text-sage-600 mb-0"><span class="fw-semibold">Key Actives:</span> <span id="qv-actives"></span></p>
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-3 pt-2">
+              <span id="qv-price" class="fs-5 fw-bold text-sage-900"></span>
+              <button id="qv-add-btn" class="btn rounded-pill px-4 py-2 text-cream small fw-semibold border-0" style="background:#1f2e1f;">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-top bg-cream py-4 py-md-5" style="border-color:#EBE5DC !important;">
+    <div class="container-xl px-3 px-sm-4 px-lg-5">
+      <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <div>
+          <span class="font-serif fs-3 fw-semibold text-sage-900">KodeX Wash</span>
+          <p class="small mt-1 mb-0" style="color: rgba(31,46,31,.7);">© 2026 KodeX Wash.</p>
+        </div>
+        <p class="small text-sage-600 mb-0">Developed by Wizel</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cart-drawer-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-none" style="z-index:1050; background: rgba(31,46,31,.40); backdrop-filter: blur(4px); opacity:0; transition:opacity .3s;"></div>
+  <aside id="cart-drawer" class="position-fixed top-0 end-0 h-100 bg-cream shadow-lg d-flex flex-column" style="z-index:1055; width:min(100vw, 28rem); transform: translateX(100%); transition: transform .3s;">
+    <div class="p-4 p-sm-4 border-bottom d-flex align-items-center justify-content-between gap-2" style="border-color:#EBE5DC !important;">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-wrap">
+        <h2 data-i18n="cart_title" class="font-serif fs-3 text-sage-900 mb-0">ဈေးခြင်းတောင်း</h2>
+        <button id="cart-history-btn" class="btn btn-sm rounded-pill border text-sage-800" style="border-color:#EBE5DC !important; font-size:11px; font-weight:600;">History</button>
+      </div>
+      <button id="cart-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close cart"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="cart-items-container" class="flex-grow-1 overflow-auto p-3 p-sm-4 d-flex flex-column gap-3"></div>
+    <div id="cart-history-panel" class="d-none flex-grow-1 overflow-auto p-3 p-sm-4 border-top" style="border-color:#EBE5DC !important; background: rgba(255,255,255,.4);">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="small fw-semibold text-sage-900 mb-0">Order History</h3>
+        <button id="cart-history-clear-btn" class="btn btn-sm btn-link text-sage-600 p-0 text-decoration-none" style="font-size:11px;">Clear</button>
+      </div>
+      <div id="cart-history-list" class="d-flex flex-column gap-3"></div>
+    </div>
+    <div class="p-4 border-top" style="border-color:#EBE5DC !important; background: rgba(255,255,255,.6);">
+      <div class="d-flex justify-content-between align-items-center text-sage-900 mb-3">
+        <span data-i18n="subtotal" class="small fw-medium">စုစုပေါင်း</span>
+        <span id="cart-subtotal" class="fs-4 fw-bold font-serif">0 MMK</span>
+      </div>
+      <button id="checkout-btn" data-i18n="checkout_btn" class="btn w-100 rounded-pill py-3 text-cream fw-medium border-0" style="background:#1f2e1f;">အော်ဒါတင်မည်</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="position-fixed start-50 translate-middle-x text-cream px-4 py-3 rounded-pill shadow-lg d-flex align-items-center gap-2 small fw-medium" style="bottom:1.5rem; z-index:1060; background:#1f2e1f; transform: translate(-50%, 6rem); opacity:0; transition:all .3s; pointer-events:none; max-width: calc(100vw - 2rem);">
+    <i data-lucide="check-circle-2" class="text-success" style="width:20px;height:20px;"></i>
+    <span id="toast-message">Done</span>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="position-fixed top-0 start-0 w-100 h-100 d-none align-items-center justify-content-center p-3 p-sm-4" style="z-index:1050; background: rgba(31,46,31,.5); backdrop-filter: blur(4px);">
+    <div class="bg-cream border rounded-4 w-100 overflow-hidden shadow-lg" style="max-width: 32rem; border-color:#EBE5DC !important;">
+      <div class="p-4 border-bottom d-flex align-items-start justify-content-between gap-3" style="border-color:#EBE5DC !important;">
+        <div>
+          <h2 class="font-serif fs-3 text-sage-900 mb-1">အော်ဒါအချက်အလက်</h2>
+          <p class="small text-sage-600 mb-0">ပို့ဆောင်ရန် အချက်အလက်ဖြည့်ပါ</p>
+        </div>
+        <button id="checkout-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="checkout-form" class="p-4">
+        <div class="mb-3">
+          <label class="form-label small fw-medium text-sage-800">နာမည်</label>
+          <input id="cust-name" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="သင့်နာမည်">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium text-sage-800">ဖုန်း</label>
+          <input id="cust-phone" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="09xxxxxxxxx">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium text-sage-800">လိပ်စာ</label>
+          <textarea id="cust-address" rows="2" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="ပို့ဆောင်ရန်လိပ်စာ"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium text-sage-800">ငွေပေးချေမှု</label>
+          <select id="cust-payment" class="form-select rounded-3" style="border-color:#EBE5DC;">
+            <option value="COD">COD (ပို့ဆောင်စဉ်ငွေပေး)</option>
+            <option value="KPay">KPay</option>
+            <option value="WavePay">WavePay</option>
+          </select>
+        </div>
+        <div class="pt-3 border-top d-flex align-items-center justify-content-between mb-3" style="border-color:rgba(235,229,220,.7)!important;">
+          <span class="small fw-medium text-sage-900">စုစုပေါင်း</span>
+          <span id="checkout-total-display" class="font-serif fs-4 fw-bold text-sage-900">0 MMK</span>
+        </div>
+        <button type="submit" id="confirm-order-btn" class="btn w-100 rounded-pill py-3 text-cream fw-semibold border-0" style="background:#1f2e1f;">အော်ဒါအတည်ပြုမည်</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Products are loaded from the server (single source of truth: backend/data/products.json).
+    // There is intentionally no stale inline copy here; if the API is unreachable we
+    // fall back to the read-only /data/products.json endpoint, then show an empty state.
+    let products = [];
+    let cart = [];
+    let currentCategory = 'all';
+    let currentConcern = 'all';
+    let searchQuery = '';
+    let currentLang = 'mm';
+    let quickViewProductId = null;
+
+    const i18n = {
+      mm: {
+        nav_shop: "ပစ္စည်းများ", nav_ingredients: "ပါဝင်ပစ္စည်း", cart_title: "ဈေးခြင်းတောင်း",
+        subtotal: "စုစုပေါင်း", checkout_btn: "အော်ဒါတင်မည်",
+        hero_badge: "100% သဘာဝအပင်ထွက် ပစ္စည်းစစ်စစ်",
+        hero_title: 'သင့်အသားအရေ၏ <br><span class="italic text-sage-600">သဘာဝအလှတရား</span> ကို <br>ပြန်လည်ဖော်ထုတ်ပါ',
+        hero_desc: "ဓာတုပစ္စည်းကင်းစင်ပြီး Sensitive အသားအရေပိုင်ရှင်များပင် စိတ်ချစွာ အသုံးပြုနိုင်သည့် Premium Botanical Skincare Collection။",
+        hero_cta: "အခုပဲ ဝယ်ယူမယ်", products_title: "လူကြိုက်များဆုံး ပစ္စည်းများ",
+        concern_label: "အသားအရေ လိုအပ်ချက်:", add_to_cart: "ခြင်းထဲထည့်မည်",
+        empty_cart: "ဈေးခြင်းတောင်းထဲတွင် ပစ္စည်းမရှိသေးပါ။",
+        toast_added: "ကို ခြင်းထဲထည့်ပြီးပါပြီ", toast_checkout: "အော်ဒါတင်ခြင်း အောင်မြင်ပါသည်။"
+      },
+      en: {
+        nav_shop: "Shop", nav_ingredients: "Ingredients", cart_title: "Shopping Cart",
+        subtotal: "Subtotal", checkout_btn: "Checkout",
+        hero_badge: "100% Pure Botanical Ingredients",
+        hero_title: 'Rediscover Your Skin\'s <br><span class="italic text-sage-600">Natural Radiance</span>',
+        hero_desc: "Chemical-free premium botanical skincare collection for sensitive skin.",
+        hero_cta: "Shop Now", products_title: "Our Bestsellers",
+        concern_label: "Skin Concern:", add_to_cart: "Add to Cart",
+        empty_cart: "Your shopping cart is empty.",
+        toast_added: "added to cart", toast_checkout: "Order placed successfully!"
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const productGrid = $('product-grid');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const concernBtns = document.querySelectorAll('.concern-btn');
+    const cartDrawer = $('cart-drawer');
+    const cartOverlay = $('cart-drawer-overlay');
+    const cartItemsContainer = $('cart-items-container');
+    const cartBadge = $('cart-badge');
+    const cartSubtotal = $('cart-subtotal');
+    const checkoutBtn = $('checkout-btn');
+    const cartHistoryBtn = $('cart-history-btn');
+    const cartHistoryPanel = $('cart-history-panel');
+    const cartHistoryList = $('cart-history-list');
+    const cartHistoryClearBtn = $('cart-history-clear-btn');
+    const mobileMenuBtn = $('mobile-menu-btn');
+    const mobileMenu = $('mobile-menu');
+    const toast = $('toast');
+    const toastMessage = $('toast-message');
+    const langToggleBtn = $('lang-toggle-btn');
+    const searchToggleBtn = $('search-toggle-btn');
+    const searchBarWrap = $('search-bar-wrap');
+    const productSearchInput = $('product-search-input');
+    const searchClearBtn = $('search-clear-btn');
+    const quickViewModal = $('quick-view-modal');
+    const qvCloseBtn = $('qv-close-btn');
+    const qvAddBtn = $('qv-add-btn');
+    const checkoutModal = $('checkout-modal');
+    const checkoutCloseBtn = $('checkout-close-btn');
+    const checkoutForm = $('checkout-form');
+    const checkoutTotalDisplay = $('checkout-total-display');
+    const confirmOrderBtn = $('confirm-order-btn');
+
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US') + ' MMK';
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    let toastTimeout;
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 6rem)';
+      }, 3000);
+    }
+
+    async function loadProducts() {
+      const attempts = [
+        () => fetch('/api/products', { cache: 'no-store' }),
+        () => fetch('/data/products.json', { cache: 'no-store' })
+      ];
+      let lastErr = null;
+      for (const attempt of attempts) {
+        try {
+          const res = await attempt();
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (Array.isArray(data)) { products = data; return; }
+          throw new Error('Unexpected payload');
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      console.error('Product load failed from all sources:', lastErr);
+      products = [];
+    }
+
+    function applyLanguage() {
+      const d = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      langToggleBtn.textContent = currentLang === 'mm' ? 'EN' : 'MM';
+      renderProducts();
+      updateCartUI();
+    }
+
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'mm' ? 'en' : 'mm';
+      applyLanguage();
+    });
+
+    function renderProducts() {
+      const filtered = products.filter((p) => {
+        const categoryMatch = currentCategory === 'all' || p.category === currentCategory;
+        const concernMatch = currentConcern === 'all' || p.concern === currentConcern;
+        const q = searchQuery.trim().toLowerCase();
+        const searchMatch = !q || (p.name || '').toLowerCase().includes(q) || (p.mmName || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+        return categoryMatch && concernMatch && searchMatch;
+      });
+
+      if (!filtered.length) {
+        productGrid.innerHTML = '<div class="col-12 text-center py-5 text-sage-600">No products found.</div>';
+        return;
+      }
+
+      productGrid.innerHTML = filtered.map((p) => {
+        const stock = Number(p.stock) || 0;
+        const stockBadge = stock === 0
+          ? '<span class="badge rounded-pill text-bg-danger">Out of Stock</span>'
+          : stock <= 5
+            ? `<span class="badge rounded-pill" style="background:#fff3cd;color:#8a5a00;">Low: ${stock}</span>`
+            : `<span class="badge rounded-pill" style="background:#dff3e3;color:#1f6a3a;">In Stock: ${stock}</span>`;
+        const image = p.studio || p.image || 'https://placehold.co/600x750/f4f7f4/1f2e1f?text=No+Image';
+        return `
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3 d-flex">
+            <article class="bg-white rounded-4 p-3 border w-100 d-flex flex-column h-100" style="border-color:#EBE5DC !important; transition:transform .25s, box-shadow .25s;">
+              <div class="studio-frame position-relative rounded-4 overflow-hidden mb-3 d-flex align-items-center justify-content-center p-3 p-sm-4" style="aspect-ratio:4/5; cursor:pointer;" onclick="openQuickView(${p.id})">
+                <img src="${esc(image)}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x750/f4f7f4/1f2e1f?text=No+Image'" class="w-100 h-100 object-fit-contain" style="transition:transform .4s;">
+                ${p.tag ? `<span class="position-absolute top-0 start-0 m-3 px-3 py-1 bg-white text-sage-900 small fw-semibold rounded-pill border" style="border-color:rgba(255,255,255,.7)!important;">${esc(p.tag)}</span>` : ''}
+                <button onclick="event.stopPropagation(); addToCart(${p.id})" class="btn position-absolute bottom-0 end-0 m-3 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 text-cream border-0 px-3 py-2 small fw-semibold" style="background:rgba(31,46,31,.96);" ${stock === 0 ? 'disabled' : ''}>
+                  <i data-lucide="plus" style="width:16px;height:16px;"></i>
+                  <span class="d-none d-sm-inline">${esc(i18n[currentLang].add_to_cart)}</span>
+                </button>
+              </div>
+              <div class="px-1 pb-1 d-flex flex-column justify-content-between flex-grow-1">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h3 onclick="openQuickView(${p.id})" class="font-serif fs-5 fw-medium text-sage-900 mb-0" style="cursor:pointer;">${esc(p.name)}</h3>
+                    <span class="small fw-medium text-warning-emphasis flex-shrink-0">★ ${p.rating || ''}</span>
+                  </div>
+                  <p class="small text-sage-600 mt-1 mb-0">${esc(p.mmName || '')}</p>
+                  <p class="small mt-2 mb-0" style="color:rgba(45,66,45,.72); min-height:2.5em;">${esc(p.description || '')}</p>
+                  <div class="mt-2">${stockBadge}</div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between mt-3 pt-3 border-top gap-2" style="border-color:rgba(235,229,220,.7)!important;">
+                  <span class="fw-semibold text-sage-900">${fmt(p.price)}</span>
+                  <button onclick="addToCart(${p.id})" ${stock === 0 ? 'disabled' : ''} class="btn btn-link btn-sm p-0 text-sage-800 fw-semibold text-decoration-underline" ${stock === 0 ? 'style="opacity:.45;"' : ''}>${stock === 0 ? 'Sold Out' : esc(i18n[currentLang].add_to_cart)}</button>
+                </div>
+              </div>
+            </article>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => {
+          b.className = 'filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium bg-white text-sage-800';
+          b.style.background = '';
+          b.style.border = '1px solid #EBE5DC';
+        });
+        btn.className = 'filter-btn btn rounded-pill text-nowrap px-4 py-2 small fw-medium text-cream border-0';
+        btn.style.background = '#1f2e1f';
+        btn.style.border = '';
+        currentCategory = btn.dataset.category;
+        renderProducts();
+      });
+    });
+
+    concernBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        concernBtns.forEach((b) => {
+          b.className = 'concern-btn btn btn-sm rounded-pill px-3 py-1 text-sage-800 bg-white';
+          b.style.border = '1px solid #EBE5DC';
+          b.style.background = '';
+        });
+        btn.className = 'concern-btn btn btn-sm rounded-pill px-3 py-1 bg-sage-100 text-sage-900 fw-medium border-0';
+        btn.style.border = '';
+        currentConcern = btn.dataset.concern;
+        renderProducts();
+      });
+    });
+
+    searchToggleBtn.addEventListener('click', () => {
+      const hidden = searchBarWrap.classList.toggle('d-none');
+      if (!hidden) productSearchInput.focus();
+    });
+    productSearchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderProducts(); });
+    searchClearBtn.addEventListener('click', () => { searchQuery = ''; productSearchInput.value = ''; renderProducts(); });
+
+    window.openQuickView = function (id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      quickViewProductId = p.id;
+      $('qv-image').src = p.studio || p.image || '';
+      $('qv-image').alt = p.name || '';
+      $('qv-title').textContent = p.name || '';
+      $('qv-mm-name').textContent = p.mmName || '';
+      $('qv-desc').textContent = p.description || '';
+      $('qv-actives').textContent = p.actives || '';
+      $('qv-price').textContent = fmt(p.price);
+      $('qv-tag').textContent = p.tag || (p.category || '').toUpperCase();
+      quickViewModal.classList.remove('d-none');
+      quickViewModal.classList.add('d-flex');
+      lucide.createIcons();
+    };
+
+    function closeQuickView() {
+      quickViewModal.classList.add('d-none');
+      quickViewModal.classList.remove('d-flex');
+      quickViewProductId = null;
+    }
+    qvCloseBtn.addEventListener('click', closeQuickView);
+    quickViewModal.addEventListener('click', (e) => { if (e.target === quickViewModal) closeQuickView(); });
+    qvAddBtn.addEventListener('click', () => { if (quickViewProductId) { addToCart(quickViewProductId); closeQuickView(); } });
+
+    window.addToCart = function (id) {
+      const p = products.find((x) => x.id === id);
+      if (!p || Number(p.stock) <= 0) { showToast('ဤပစ္စည်း လက်ကျန်မရှိတော့ပါ။'); return; }
+      const existing = cart.find((i) => i.id === id);
+      if (existing) {
+        if (existing.qty >= Number(p.stock)) { showToast(`လက်ကျန် ${p.stock} ခုသာ ရှိပါသည်။`); return; }
+        existing.qty += 1;
+      } else {
+        cart.push({ ...p, qty: 1 });
+      }
+      updateCartUI();
+      showToast(p.name + ' ' + i18n[currentLang].toast_added);
+    };
+
+    window.updateQty = function (id, delta) {
+      const item = cart.find((i) => i.id === id);
+      const p = products.find((x) => x.id === id);
+      if (!item || !p) return;
+      if (delta > 0 && item.qty >= Number(p.stock)) { showToast(`လက်ကျန် ${p.stock} ခုသာ ရှိပါသည်။`); return; }
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
+      updateCartUI();
+    };
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      cartBadge.textContent = totalItems;
+      cartSubtotal.textContent = fmt(subtotal);
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (!cart.length) {
+        cartItemsContainer.innerHTML = `
+          <div class="h-100 d-flex flex-column align-items-center justify-content-center text-center py-5" style="color: rgba(45,66,45,.6);">
+            <i data-lucide="shopping-bag" style="width:48px;height:48px; opacity:.4;" class="mb-3"></i>
+            <p class="small fw-medium mb-0">${esc(i18n[currentLang].empty_cart)}</p>
+          </div>`;
+      } else {
+        cartItemsContainer.innerHTML = cart.map((item) => `
+          <div class="d-flex gap-3 bg-white p-3 rounded-4 border" style="border-color:rgba(235,229,220,.7)!important;">
+            <img src="${esc(item.studio || item.image || '')}" alt="${esc(item.name)}" onerror="this.src='https://placehold.co/200x240/f4f7f4/1f2e1f?text=No+Image'" class="rounded-3 bg-sage-50 flex-shrink-0" style="width:80px;height:96px;object-fit:cover;">
+            <div class="flex-grow-1 d-flex flex-column justify-content-between min-w-0">
+              <div>
+                <h4 class="font-serif small fw-semibold text-sage-900 text-truncate mb-1">${esc(item.name)}</h4>
+                <p class="small text-sage-600 mb-0">${fmt(item.price)}</p>
+              </div>
+              <div class="d-flex align-items-center justify-content-between mt-2 gap-2">
+                <div class="d-inline-flex align-items-center gap-2 rounded-pill px-2 py-1" style="background:#f4f7f4;">
+                  <button onclick="updateQty(${item.id}, -1)" class="btn btn-sm p-0 rounded-circle d-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-label="Decrease">-</button>
+                  <span class="small fw-semibold text-center" style="width:1rem;">${item.qty}</span>
+                  <button onclick="updateQty(${item.id}, 1)" class="btn btn-sm p-0 rounded-circle d-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-label="Increase">+</button>
+                </div>
+                <span class="small fw-bold text-sage-900 flex-shrink-0">${fmt(item.price * item.qty)}</span>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // Order history (local convenience; source of truth is backend)
+    const ORDER_HISTORY_KEY = 'kodex-order-history';
+    function loadOrderHistory() {
+      try {
+        const raw = localStorage.getItem(ORDER_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveOrderHistory(entries) {
+      localStorage.setItem(ORDER_HISTORY_KEY, JSON.stringify(entries.slice(0, 20)));
+    }
+    function addOrderToHistory(entry) {
+      const entries = loadOrderHistory();
+      entries.unshift(entry);
+      saveOrderHistory(entries);
+      renderOrderHistory();
+    }
+    function renderOrderHistory() {
+      const entries = loadOrderHistory();
+      if (!entries.length) {
+        cartHistoryList.innerHTML = '<p class="small text-sage-600 mb-0">No order history yet.</p>';
+        return;
+      }
+      cartHistoryList.innerHTML = entries.map((o) => `
+        <div class="bg-white p-3 rounded-3 border" style="border-color:rgba(235,229,220,.7)!important;">
+          <div class="d-flex justify-content-between gap-2 mb-1">
+            <span class="text-sage-600" style="font-size:11px;">${esc(new Date(o.createdAt).toLocaleString())}</span>
+            <span class="small fw-semibold text-sage-900">${fmt(o.total)}</span>
+          </div>
+          <p class="small mb-1" style="color:rgba(45,66,45,.82);">${(o.items || []).map((i) => `${esc(i.name)} × ${Number(i.qty) || 0}`).join(', ')}</p>
+          <p class="text-sage-600 mb-0" style="font-size:11px;">${esc(o.payment || '')} • ${esc(o.status || 'Pending')}${o.id ? ' • ' + esc(o.id) : ''}</p>
+        </div>`).join('');
+    }
+
+    cartHistoryBtn.addEventListener('click', () => {
+      const hidden = cartHistoryPanel.classList.toggle('d-none');
+      cartHistoryPanel.classList.toggle('d-flex', !hidden);
+      cartHistoryPanel.classList.toggle('flex-column', !hidden);
+      cartHistoryBtn.textContent = hidden ? 'History' : 'Hide History';
+      if (!hidden) renderOrderHistory();
+    });
+    cartHistoryClearBtn.addEventListener('click', () => {
+      localStorage.removeItem(ORDER_HISTORY_KEY);
+      renderOrderHistory();
+    });
+
+    function openCart() {
+      cartOverlay.classList.remove('d-none');
+      requestAnimationFrame(() => {
+        cartOverlay.style.opacity = '1';
+        cartDrawer.style.transform = 'translateX(0)';
+      });
+    }
+    function closeCart() {
+      cartOverlay.style.opacity = '0';
+      cartDrawer.style.transform = 'translateX(100%)';
+      setTimeout(() => cartOverlay.classList.add('d-none'), 300);
+    }
+    $('cart-toggle-btn').addEventListener('click', openCart);
+    $('cart-close-btn').addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+
+    checkoutBtn.addEventListener('click', () => {
+      if (!cart.length) return;
+      checkoutTotalDisplay.textContent = fmt(cart.reduce((s, i) => s + i.price * i.qty, 0));
+      closeCart();
+      checkoutModal.classList.remove('d-none');
+      checkoutModal.classList.add('d-flex');
+      lucide.createIcons();
+    });
+
+    function closeCheckoutModal() {
+      checkoutModal.classList.add('d-none');
+      checkoutModal.classList.remove('d-flex');
+    }
+    checkoutCloseBtn.addEventListener('click', closeCheckoutModal);
+    checkoutModal.addEventListener('click', (e) => { if (e.target === checkoutModal) closeCheckoutModal(); });
+
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+
+      const name = $('cust-name').value.trim();
+      const phone = $('cust-phone').value.trim();
+      const address = $('cust-address').value.trim();
+      const payment = $('cust-payment').value;
+
+      if (name.length < 2) { showToast('နာမည်ကို မှန်ကန်စွာ ဖြည့်သွင်းပေးပါ။'); return; }
+      if (!/^09\d{7,10}$/.test(phone.replace(/[\s-]/g, ''))) { showToast('ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်ပါ။ (09xxxxxxxxx)'); return; }
+      if (address.length < 5) { showToast('လိပ်စာကို ပြည့်စုံစွာ ဖြည့်ပေးပါ။'); return; }
+
+      confirmOrderBtn.disabled = true;
+      confirmOrderBtn.textContent = 'Processing...';
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: name,
+            phone,
+            address,
+            payment,
+            items: cart.map((item) => ({ id: item.id, qty: item.qty }))
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+
+        addOrderToHistory(data.order || {
+          createdAt: new Date().toISOString(),
+          total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+          payment,
+          status: 'Pending',
+          items: cart.map((i) => ({ name: i.name, qty: i.qty }))
+        });
+
+        cart = [];
+        if (Array.isArray(data.products)) products = data.products;
+        updateCartUI();
+        renderProducts();
+        checkoutForm.reset();
+        closeCheckoutModal();
+        showToast(i18n[currentLang].toast_checkout);
+      } catch (err) {
+        console.error('Order submit failed:', err);
+        showToast(err.message || 'အော်ဒါတင်ရာတွင် အမှားအယွင်းရှိပါသည်။');
+      } finally {
+        confirmOrderBtn.disabled = false;
+        confirmOrderBtn.textContent = 'အော်ဒါအတည်ပြုမည်';
+      }
+    });
+
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('d-none'));
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadProducts();
+      renderProducts();
+      applyLanguage();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
+

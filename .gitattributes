@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+# Ensure the existing LF-normalized sources stay LF on Windows checkouts too.
+*.js text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Binary assets must not be line-buffered or diffed as text.
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.webp binary

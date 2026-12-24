@@ -1,0 +1,426 @@
+<body class="min-vh-100">
+  <header class="sticky-top border-bottom" style="background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-color:var(--kx-border)!important;">
+    <div class="container-xl px-3 px-sm-4 px-lg-4">
+      <div class="d-flex align-items-center justify-content-between gap-3 py-3 flex-wrap admin-header-inner">
+        <div class="d-flex align-items-center gap-2">
+          <span class="font-serif fs-3 fw-semibold lh-1" style="color:var(--kx-text);">KODEX</span>
+          <span style="font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--kx-muted);">Wash Admin</span>
+        </div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <a href="/" class="text-decoration-none small fw-medium" style="color:var(--kx-accent);">← Back to Store</a>
+          <button id="logout-btn" class="hidden btn btn-sm rounded-pill" style="border:1px solid var(--kx-border); font-size:.75rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-xl px-3 px-sm-4 px-lg-4 py-4 py-lg-5">
+    <div id="login-card" class="panel-card p-4 p-sm-4 mx-auto" style="max-width: 28rem;">
+      <div class="mb-4">
+        <h1 class="font-serif fs-2 mb-1" style="color:var(--kx-text);">Admin Login</h1>
+        <p class="small mb-0" style="color:var(--kx-muted);">Enter the admin passcode to manage products and orders.</p>
+      </div>
+      <form id="login-form">
+        <div class="mb-3">
+          <label class="form-label" for="passcode">Passcode</label>
+          <input id="passcode" type="password" required autocomplete="current-password" placeholder="Enter passcode" class="form-control">
+          <p id="login-error" class="hidden small text-danger mt-2 mb-0"></p>
+        </div>
+        <div class="form-check mb-3">
+          <input id="remember-me" type="checkbox" class="form-check-input">
+          <label class="form-check-label small" for="remember-me" style="color:var(--kx-accent);">Remember me</label>
+        </div>
+        <button type="submit" id="login-btn" class="btn-kx w-100">Unlock</button>
+      </form>
+      <p class="mt-3 mb-0" style="font-size:11px; color:var(--kx-muted);">Passcode is configured on the server (<span style="font-family:ui-monospace,monospace;">ADMIN_PASSCODE</span>). Use a strong secret.</p>
+    </div>
+
+    <section id="panel" class="hidden">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Products</p><p id="stat-products" class="stat-value">0</p></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Total Stock</p><p id="stat-stock" class="stat-value">0</p></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Low / Out</p><p id="stat-low" class="stat-value" style="color:#b45309;">0</p></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card h-100"><p class="stat-label">Orders</p><p id="stat-orders" class="stat-value">0</p></div></div>
+      </div>
+
+      <div class="panel-card overflow-hidden">
+        <div class="px-3 px-sm-4 pt-3 border-bottom d-flex flex-wrap gap-2" style="border-color:var(--kx-border)!important;">
+          <button id="tab-products" class="tab-btn active">Products & Stock</button>
+          <button id="tab-add" class="tab-btn">Add Product</button>
+          <button id="tab-orders" class="tab-btn d-inline-flex align-items-center gap-2">Orders <span id="orders-badge" class="badge rounded-pill text-bg-warning" style="font-size:10px;">0</span></button>
+        </div>
+
+        <div id="products-view" class="p-3 p-sm-4 d-flex flex-column gap-3"></div>
+
+        <div id="add-view" class="hidden p-3 p-sm-4">
+          <form id="add-product-form">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="p-name">Name (English) *</label>
+                <input id="p-name" required maxlength="120" class="form-control" placeholder="e.g. Rose Toner">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="p-mmName">Name (Myanmar)</label>
+                <input id="p-mmName" maxlength="200" class="form-control" placeholder="မြန်မာအမည်">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="p-category">Category *</label>
+                <select id="p-category" required class="form-select">
+                  <option value="skincare">Skincare</option>
+                  <option value="wash">Wash</option>
+                  <option value="lotion">Lotion</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="p-concern">Skin Concern</label>
+                <select id="p-concern" class="form-select">
+                  <option value="hydration">Hydration</option>
+                  <option value="brightening">Brightening</option>
+                  <option value="soothing">Soothing</option>
+                  <option value="anti-aging">Anti-aging</option>
+                  <option value="acne">Acne</option>
+                  <option value="repair">Repair</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-6 col-md-6">
+                <label class="form-label" for="p-price">Price (MMK) *</label>
+                <input id="p-price" type="number" min="0" step="100" required class="form-control" placeholder="0">
+              </div>
+              <div class="col-12 col-sm-6 col-md-6">
+                <label class="form-label" for="p-stock">Stock *</label>
+                <input id="p-stock" type="number" min="0" step="1" required class="form-control" placeholder="0">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="p-actives">Key Actives</label>
+                <input id="p-actives" maxlength="300" class="form-control" placeholder="e.g. Vitamin C, Niacinamide">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="p-description">Description</label>
+                <textarea id="p-description" rows="3" maxlength="1000" class="form-control" placeholder="Product description"></textarea>
+              </div>
+            </div>
+            <p id="add-error" class="hidden small text-danger mt-3 mb-0"></p>
+            <div class="d-flex align-items-center gap-3 flex-wrap mt-4">
+              <button type="submit" id="add-btn" class="btn-kx">Add Product</button>
+              <span style="font-size:11px; color:var(--kx-muted);">Saved to <span style="font-family:ui-monospace,monospace;">backend/data/products.json</span>.</span>
+            </div>
+          </form>
+        </div>
+
+        <div id="orders-view" class="hidden p-3 p-sm-4 d-flex flex-column gap-3"></div>
+
+        <div id="products-footer" class="p-3 p-sm-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--kx-border)!important; background:rgba(244,247,244,.45);">
+          <span class="small" style="color:var(--kx-muted);">Edit price (MMK) or stock, then Save. Changes are saved to the backend.</span>
+          <div class="d-flex gap-2 flex-wrap">
+            <button id="refresh-btn" class="btn-kx-outline">Refresh</button>
+            <button id="save-btn" class="btn-kx">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast-msg"></div>
+
+  <script>
+    let products = [];
+    let orders = [];
+    let adminToken = localStorage.getItem('kodex-admin-token') || sessionStorage.getItem('kodex-admin-token') || '';
+
+    const loginCard = document.getElementById('login-card');
+    const panel = document.getElementById('panel');
+    const loginForm = document.getElementById('login-form');
+    const passcodeInput = document.getElementById('passcode');
+    const rememberMe = document.getElementById('remember-me');
+    const loginError = document.getElementById('login-error');
+    const loginBtn = document.getElementById('login-btn');
+    const productsView = document.getElementById('products-view');
+    const ordersView = document.getElementById('orders-view');
+    const addView = document.getElementById('add-view');
+    const tabProducts = document.getElementById('tab-products');
+    const tabOrders = document.getElementById('tab-orders');
+    const tabAdd = document.getElementById('tab-add');
+    const addProductForm = document.getElementById('add-product-form');
+    const addBtn = document.getElementById('add-btn');
+    const addError = document.getElementById('add-error');
+    const productsFooter = document.getElementById('products-footer');
+    const ordersBadge = document.getElementById('orders-badge');
+    const saveBtn = document.getElementById('save-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const toast = document.getElementById('toast');
+
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US') + ' MMK';
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const safeImgSrc = (value) => {
+      const raw = String(value || '').replace(/^\/+/, '');
+      if (!/^[a-zA-Z0-9._/-]+$/.test(raw)) return '';
+      return '/' + raw;
+    };
+    function showToast(msg) { toast.textContent = msg; toast.classList.remove('opacity-0','translate-y-6'); clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.add('opacity-0','translate-y-6'), 2500); }
+
+    function forceLogout(message) {
+      adminToken = '';
+      sessionStorage.removeItem('kodex-admin-token');
+      localStorage.removeItem('kodex-admin-token');
+      panel.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+      logoutBtn.classList.add('hidden');
+      passcodeInput.value = '';
+      if (rememberMe) rememberMe.checked = false;
+      if (message) {
+        loginError.textContent = message;
+        loginError.classList.remove('hidden');
+      }
+    }
+
+    async function api(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (adminToken) headers['X-Admin-Token'] = adminToken;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && adminToken) {
+        forceLogout('Session expired or invalid. Please log in again.');
+        throw new Error(data.error || 'Unauthorized');
+      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderStats() {
+      const totalStock = products.reduce((s,p) => s + (Number(p.stock)||0), 0);
+      const low = products.filter(p => (Number(p.stock)||0) <= 5).length;
+      document.getElementById('stat-products').textContent = products.length;
+      document.getElementById('stat-stock').textContent = totalStock;
+      document.getElementById('stat-low').textContent = low;
+      document.getElementById('stat-orders').textContent = orders.length;
+      ordersBadge.textContent = orders.length;
+    }
+
+    function renderProducts() {
+      renderStats();
+      if (!products.length) {
+        productsView.innerHTML = '<div class="text-center py-12 text-sm text-[#4a6b4a]">No products loaded. Make sure the backend server is running and open this panel via <span class="font-semibold">/admin</span>.</div>';
+        return;
+      }
+      productsView.innerHTML = products.map(p => {
+        const stock = Number(p.stock) || 0;
+        const badge = stock === 0
+          ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Out</span>'
+          : stock <= 5
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Low (${stock})</span>`
+            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">In (${stock})</span>`;
+        const imgSrc = safeImgSrc(p.image);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF8F5] p-4 rounded-2xl border border-[#EBE5DC]">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${esc(imgSrc)}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/80x80/f4f7f4/1f2e1f?text=Item'" class="w-12 h-12 rounded-xl object-cover bg-white shrink-0 border border-[#EBE5DC]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="font-serif text-sm font-semibold text-[#1f2e1f] truncate">${esc(p.name)}</h4>
+                  ${badge}
+                </div>
+                <p class="text-[11px] text-[#4a6b4a]">ID: ${esc(p.id)} • ${esc(p.category || '')} • ${fmt(p.price)}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <label class="text-xs font-medium text-[#2d422d]">Price (MMK)</label>
+              <input type="number" min="0" step="100" value="${esc(p.price)}" data-id="${esc(p.id)}" class="price-input w-28 px-3 py-1.5 rounded-xl border border-[#EBE5DC] bg-white text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-[#4a6b4a]">
+              <label class="text-xs font-medium text-[#2d422d]">Stock</label>
+              <input type="number" min="0" value="${esc(p.stock)}" data-id="${esc(p.id)}" class="stock-input w-20 px-3 py-1.5 rounded-xl border border-[#EBE5DC] bg-white text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-[#4a6b4a]">
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderOrders() {
+      renderStats();
+      if (!orders.length) {
+        ordersView.innerHTML = '<div class="text-center py-12 text-sm text-[#4a6b4a]">No orders yet.</div>';
+        return;
+      }
+      ordersView.innerHTML = orders.map(o => `
+        <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#EBE5DC] space-y-2">
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div>
+              <h4 class="font-semibold text-sm text-[#1f2e1f]">${esc(o.customerName)} • <span class="font-normal">${esc(o.phone)}</span></h4>
+              <p class="text-xs text-[#4a6b4a]">${esc(o.address)} (${esc(o.payment)})</p>
+              <p class="text-[11px] text-[#4a6b4a] mt-0.5">Order: ${esc(o.id)}</p>
+            </div>
+            <select data-order-id="${esc(o.id)}" class="status-select text-xs font-semibold px-3 py-1.5 rounded-full border border-[#EBE5DC] bg-white text-[#1f2e1f]">
+              ${['Pending','Confirmed','Delivered','Cancelled'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="text-xs text-[#2d422d] border-t border-[#EBE5DC] pt-2">${(o.items||[]).map(i => `${esc(i.name)} × ${Number(i.qty)||0}`).join(', ')}</div>
+          <div class="flex justify-between items-center text-xs pt-1">
+            <span class="text-[#4a6b4a]">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</span>
+            <span class="font-bold text-[#1f2e1f]">${fmt(o.total)}</span>
+          </div>
+        </div>`).join('');
+
+      ordersView.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', async (e) => {
+          const id = e.target.dataset.orderId;
+          try {
+            const data = await api(`/api/orders/${encodeURIComponent(id)}`, { method:'PATCH', body: JSON.stringify({ status: e.target.value }) });
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx >= 0) orders[idx] = data.order;
+            showToast(`Order ${id} → ${e.target.value}`);
+            renderStats();
+          } catch (err) {
+            showToast(err.message);
+            if (adminToken) { try { await loadAll(); } catch {} }
+          }
+        });
+      });
+    }
+
+    async function loadAll() {
+      const [p, o] = await Promise.all([api('/api/products'), api('/api/orders')]);
+      products = Array.isArray(p) ? p : [];
+      orders = Array.isArray(o) ? o : [];
+      renderProducts();
+      renderOrders();
+    }
+
+    async function showPanel() {
+      loginCard.classList.add('hidden');
+      panel.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      try {
+        await loadAll();
+      } catch (err) {
+        products = [];
+        orders = [];
+        renderProducts();
+        renderOrders();
+        productsView.innerHTML = '<div class="text-center py-10 text-sm text-red-700">Could not load data. <div class="mt-2 text-xs text-[#4a6b4a]">' + esc(err.message) + '</div></div>';
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entered = passcodeInput.value;
+      loginError.classList.add('hidden');
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Checking...';
+      try {
+        const data = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: entered })
+        }).then(async (res) => {
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(body.error || 'Login failed');
+          return body;
+        });
+        adminToken = data.token || '';
+        if (!adminToken) throw new Error('Login failed: missing token.');
+        const store = rememberMe && rememberMe.checked ? localStorage : sessionStorage;
+        const other = store === localStorage ? sessionStorage : localStorage;
+        other.removeItem('kodex-admin-token');
+        store.setItem('kodex-admin-token', adminToken);
+        await showPanel();
+        showToast('Admin unlocked.');
+      } catch (err) {
+        loginError.textContent = err.message || 'Wrong passcode.';
+        loginError.classList.remove('hidden');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Unlock';
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      const token = adminToken;
+      forceLogout();
+      try {
+        if (token) await fetch('/api/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': token, 'Content-Type': 'application/json' } });
+      } catch {}
+      showToast('Logged out.');
+    });
+
+    function showTab(name) {
+      const isProducts = name === 'products';
+      const isAdd = name === 'add';
+      const isOrders = name === 'orders';
+      productsView.classList.toggle('hidden', !isProducts);
+      productsFooter.classList.toggle('hidden', !isProducts);
+      addView.classList.toggle('hidden', !isAdd);
+      ordersView.classList.toggle('hidden', !isOrders);
+      tabProducts.className = isProducts ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]';
+      tabAdd.className = isAdd ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]';
+      tabOrders.className = (isOrders ? 'px-4 py-2 text-xs font-semibold rounded-t-xl bg-[#1f2e1f] text-[#FAF8F5]' : 'px-4 py-2 text-xs font-semibold rounded-t-xl text-[#2d422d] hover:bg-[#f4f7f4]') + ' flex items-center gap-1.5';
+    }
+
+    tabProducts.addEventListener('click', () => showTab('products'));
+    tabAdd.addEventListener('click', () => { addError.classList.add('hidden'); showTab('add'); });
+    tabOrders.addEventListener('click', async () => {
+      showTab('orders');
+      try { orders = await api('/api/orders'); renderOrders(); } catch (err) { showToast(err.message); }
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      try { await loadAll(); showToast('Refreshed.'); } catch (err) { showToast(err.message); }
+    });
+
+    addProductForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      addError.classList.add('hidden');
+      const payload = {
+        name: document.getElementById('p-name').value.trim(),
+        mmName: document.getElementById('p-mmName').value.trim(),
+        category: document.getElementById('p-category').value,
+        concern: document.getElementById('p-concern').value,
+        price: Number(document.getElementById('p-price').value),
+        stock: Number(document.getElementById('p-stock').value),
+        actives: document.getElementById('p-actives').value.trim(),
+        description: document.getElementById('p-description').value.trim()
+      };
+      if (!payload.name) { addError.textContent = 'Name is required.'; addError.classList.remove('hidden'); return; }
+      addBtn.disabled = true;
+      addBtn.textContent = 'Adding...';
+      try {
+        const data = await api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
+        products = Array.isArray(data.products) ? data.products : products;
+        renderProducts();
+        addProductForm.reset();
+        showToast('Product added.');
+        showTab('products');
+      } catch (err) {
+        addError.textContent = err.message || 'Failed to add product.';
+        addError.classList.remove('hidden');
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = 'Add Product';
+      }
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      try {
+        const priceInputs = [...document.querySelectorAll('.price-input')];
+        const stockInputs = [...document.querySelectorAll('.stock-input')];
+        const byId = new Map();
+        for (const input of stockInputs) byId.set(Number(input.dataset.id), { id: Number(input.dataset.id), stock: Math.max(0, parseInt(input.value,10) || 0) });
+        for (const input of priceInputs) { const id = Number(input.dataset.id); const u = byId.get(id) || {id}; u.price = Math.max(0, parseInt(input.value,10) || 0); byId.set(id,u); }
+        const updates = [...byId.values()].filter(u => {
+          const p = products.find(x => x.id === u.id);
+          return p && (p.price !== u.price || p.stock !== u.stock);
+        });
+        if (!updates.length) { showToast('No changes.'); return; }
+        const data = await api('/api/products', { method:'PUT', body: JSON.stringify({ updates }) });
+        products = data.products;
+        renderProducts();
+        showToast('Saved.');
+      } catch (err) {
+        showToast('Save failed: ' + err.message);
+      }
+    });
+
+    if (adminToken) {
+      if (rememberMe) rememberMe.checked = !!localStorage.getItem('kodex-admin-token');
+      showPanel();
+    }
+  </script>
+</body>
+</html>

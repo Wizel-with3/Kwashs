@@ -1,0 +1,16 @@
+const fs = require('fs');
+const path = require('path');
+const ROOT = process.cwd();
+const PUBLIC_DIR = path.join(ROOT, 'wash');
+const ORDER = path.join(PUBLIC_DIR, 'order.html');
+const s = fs.readFileSync(ORDER, 'utf8');
+const stripped = s.replace(/^\uFEFF/, '');
+console.log('order.html size', s.length);
+console.log('BOM removed for parse:', stripped.startsWith('<!DOCTYPE'));
+const missing = [];
+if (!stripped.includes('bootstrap.min.css')) missing.push('bootstrap css');
+if (!stripped.includes('bootstrap.bundle.min.js')) missing.push('bootstrap js');
+if (!stripped.includes('id="order-form"')) missing.push('order form');
+if (!stripped.includes('col-lg-8')) missing.push('responsive grid');
+if (!stripped.includes('name="viewport"')) missing.push('viewport');
+console.log(missing.length ? 'MISSING ' + missing.join(', ') : 'all order.html content checks pass');

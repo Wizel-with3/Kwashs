@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORD-SAMPLE0001",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "status": "Delivered",
+    "customerName": "Sample Customer",
+    "phone": "09123456789",
+    "address": "Yangon, Myanmar (sample order - safe to delete)",
+    "payment": "COD",
+    "items": [
+      {
+        "id": 8,
+        "name": "Gold Shower (ရွှေရေချိုးဆပ်ပြာ)",
+        "qty": 1,
+        "price": 8500
+      }
+    ],
+    "total": 8500
+  }
+]
