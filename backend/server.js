@@ -94,7 +94,7 @@ function securityHeaders(extra) {
       "form-action 'self'"
     ].join("; ");
   }
-  return { ...(base, ...extra || {}) };
+  return { ...base, ...(extra || {}) };
 }
 
 function sendJson(res, statusCode, data) {
