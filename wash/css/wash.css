@@ -42,12 +42,16 @@ h1, h2, h3, h4, h5, h6 { hyphens: auto; min-height: 1.2em; }
 .product-card { transition: transform .25s ease, box-shadow .25s ease; }
 .product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(31, 46, 31, 0.08); }
 .product-card:hover .product-card-img { transform: scale(1.04); }
-.product-card-actions { flex-wrap: nowrap; }
+.product-card-actions { flex-wrap: nowrap; width: 100%; }
 .product-add-btn, .product-order-btn {
-  font-size: 0.72rem;
-  line-height: 1.25;
-  padding: 0.48rem 0.6rem;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  padding: 0.42rem 0.4rem;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
 }
 .product-add-btn {
