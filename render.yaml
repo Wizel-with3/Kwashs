@@ -19,6 +19,14 @@ services:
         sync: false
       - key: R2_PUBLIC_BASE_URL
         value: https://pub-4236f3a094e24f33bba7020e83fc89ee.r2.dev
+      - key: R2_BUCKET_NAME
+        value: kodex-wash-media
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
       - key: ADMIN_PASSCODE
         generateValue: true
       - key: TELEGRAM_BOT_TOKEN

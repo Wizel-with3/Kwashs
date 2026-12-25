@@ -33,6 +33,7 @@ function loadEnvFile(filePath) {
 loadEnvFile(path.join(ROOT, ".env"));
 loadEnvFile(path.join(__dirname, ".env"));
 
+const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 const { createDb } = require("./db");
 
 const PUBLIC_DIR = path.join(ROOT, "wash");
@@ -58,6 +59,26 @@ const TELEGRAM_BOT_TOKEN = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
 const TELEGRAM_CHAT_ID = String(process.env.TELEGRAM_CHAT_ID || "").trim();
 const DEFAULT_R2_BASE_URL = "https://pub-4236f3a094e24f33bba7020e83fc89ee.r2.dev";
 const R2_PUBLIC_BASE_URL = String(process.env.R2_PUBLIC_BASE_URL || DEFAULT_R2_BASE_URL).trim().replace(/\/+$/, "");
+const R2_ACCOUNT_ID = String(process.env.R2_ACCOUNT_ID || "").trim();
+const R2_ACCESS_KEY_ID = String(process.env.R2_ACCESS_KEY_ID || "").trim();
+const R2_SECRET_ACCESS_KEY = String(process.env.R2_SECRET_ACCESS_KEY || "").trim();
+const R2_BUCKET_NAME = String(process.env.R2_BUCKET_NAME || "kodex-wash-media").trim() || "kodex-wash-media";
+
+let _r2Client = null;
+function getR2Client() {
+  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) return null;
+  if (!_r2Client) {
+    _r2Client = new S3Client({
+      region: "auto",
+      endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId: R2_ACCESS_KEY_ID,
+        secretAccessKey: R2_SECRET_ACCESS_KEY
+      }
+    });
+  }
+  return _r2Client;
+}
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
@@ -440,7 +461,13 @@ function detectImageMagic(buf) {
   return null;
 }
 
-function saveDataUrlImage(dataUrl) {
+const IMAGE_CONTENT_TYPES = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  webp: "image/webp"
+};
+
+async function saveDataUrlImage(dataUrl) {
   const m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataUrl || "").trim());
   if (!m) throw Object.assign(new Error("Unsupported image format. Use PNG, JPG, or WEBP."), { statusCode: 400 });
   const buf = Buffer.from(m[2], "base64");
@@ -449,14 +476,28 @@ function saveDataUrlImage(dataUrl) {
   }
   const ext = detectImageMagic(buf);
   if (!ext) throw Object.assign(new Error("Invalid image file content."), { statusCode: 400 });
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
   const filename = `${randomUUID()}.${ext}`;
+  const r2 = getR2Client();
+  if (r2) {
+    const key = `products/${filename}`;
+    await r2.send(new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: key,
+      Body: buf,
+      ContentType: IMAGE_CONTENT_TYPES[ext] || "application/octet-stream",
+      CacheControl: "public, max-age=31536000, immutable"
+    }));
+    return R2_PUBLIC_BASE_URL ? `${R2_PUBLIC_BASE_URL}/${key}` : `/${key}`;
+  }
+
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   const target = path.join(UPLOADS_DIR, filename);
   fs.writeFileSync(target, buf);
   return `uploads/${filename}`;
 }
 
-function normalizeProductImage(raw) {
+async function normalizeProductImage(raw) {
   const val = typeof raw === "string" ? raw.trim() : "";
   if (!val) return "";
   if (val.startsWith("data:image/")) return saveDataUrlImage(val);
@@ -468,7 +509,7 @@ function normalizeProductImage(raw) {
   throw Object.assign(new Error("Image must be an uploaded PNG/JPG/WEBP, https:// URL, or path like img/file.jpg."), { statusCode: 400 });
 }
 
-function validateNewProduct(body, products) {
+function validateNewProduct(body, products, resolvedImages) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw Object.assign(new Error("Invalid product data."), { statusCode: 400 });
   }
@@ -479,8 +520,8 @@ function validateNewProduct(body, products) {
   const actives = typeof body.actives === "string" ? body.actives.trim() : "";
   const tag = typeof body.tag === "string" ? body.tag.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
-  const image = normalizeProductImage(body.image);
-  const studio = normalizeProductImage(body.studio);
+  const image = resolvedImages.image;
+  const studio = resolvedImages.studio;
   const price = Number(body.price);
   const stock = Number(body.stock);
   const rating = body.rating === undefined || body.rating === "" ? 4.8 : Number(body.rating);
@@ -909,7 +950,11 @@ const server = http.createServer(async (req, res) => {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 40, key: "admin-products-create" })) return;
       if (!(await requireAdmin(req, res))) return;
       const body = await readJsonBody(req);
-      const result = await withWriteLock(() => db.createProduct((products) => validateNewProduct(body, products)));
+      const resolvedImages = {
+        image: await normalizeProductImage(body && body.image),
+        studio: await normalizeProductImage(body && body.studio)
+      };
+      const result = await withWriteLock(() => db.createProduct((products) => validateNewProduct(body, products, resolvedImages)));
       sendJson(res, 201, { ok: true, product: result.product, products: result.products });
       return;
     }
@@ -920,7 +965,15 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const updates = Array.isArray(body && body.updates) ? body.updates : null;
       if (!updates || updates.length > 200) { sendJson(res, 400, { error: "updates array is required." }); return; }
-      const result = await withWriteLock(() => db.updateProducts(updates, (products, list) => {
+      const resolvedUpdates = [];
+      for (const u of updates) {
+        if (u && u.image !== undefined) {
+          resolvedUpdates.push({ ...u, image: await normalizeProductImage(u.image) });
+        } else {
+          resolvedUpdates.push(u);
+        }
+      }
+      const result = await withWriteLock(() => db.updateProducts(resolvedUpdates, (products, list) => {
         const byId = new Map(products.map(p => [Number(p.id), p]));
         const applied = [];
         for (const u of list) {
@@ -946,7 +999,7 @@ const server = http.createServer(async (req, res) => {
             p.mmName = mmName;
           }
           if (u.image !== undefined) {
-            const nextImage = normalizeProductImage(u.image);
+            const nextImage = u.image;
             p.image = nextImage;
             p.studio = nextImage;
           }

@@ -10,6 +10,7 @@
     "test:persistence": "node scripts/verify-persistence.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
     "pg": "^8.13.1"
   },
   "engines": {
