@@ -64,6 +64,31 @@
   --kx-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Christmas (X'Max) theme — festive crimson, evergreen pine, snow cream & gold. */
+[data-theme="xmas"] {
+  --kx-bg: #fcf7f5;
+  --kx-surface: #ffffff;
+  --kx-cream: #fffaf7;
+  --kx-sand: #ead8d2;
+  --kx-text: #1c3124;
+  --kx-muted: #6e4542;
+  --kx-soft-muted: #8a6460;
+  --kx-accent: #9b1c26;
+  --kx-gold: #c49a3a;
+  --kx-border: #ebd9d2;
+  --kx-border-strong: #d9b9ae;
+  --kx-danger: #b42318;
+  --kx-danger-bg: #fef3f2;
+  --kx-warning: #b45309;
+  --kx-warning-bg: #fffbeb;
+  --kx-success: #166534;
+  --kx-success-bg: #ecfdf3;
+  --kx-info: #0b5c6b;
+  --kx-info-bg: #e6f4f7;
+  --kx-soft: #f7ece8;
+  --kx-shadow: 0 2px 6px rgba(155, 28, 38, 0.05), 0 10px 26px rgba(28, 49, 36, 0.07);
+}
+
 /* Shared base / reset (kept minimal so it is safe on every page). */
 *,
 *::before,

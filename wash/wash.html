@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my" class="scroll-smooth">
+<html lang="my" class="scroll-smooth" data-theme="xmas">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,6 +33,19 @@
 </head>
 <body class="font-sans antialiased">
 
+  <div id="xmas-banner" class="xmas-banner text-center py-2 px-3 fw-medium">
+    <span>🎄 Merry Christmas! Holiday Skincare Gifts &amp; Festive Deals ✨</span>
+  </div>
+  <div id="xmas-snow" class="xmas-snow" aria-hidden="true">
+    <span class="xmas-flake" style="left:6%; animation-duration:11s; animation-delay:0s;">❄</span>
+    <span class="xmas-flake" style="left:18%; animation-duration:14s; animation-delay:2s; font-size:10px;">✦</span>
+    <span class="xmas-flake" style="left:31%; animation-duration:12s; animation-delay:4s;">❄</span>
+    <span class="xmas-flake" style="left:47%; animation-duration:15s; animation-delay:1s; font-size:11px;">✦</span>
+    <span class="xmas-flake" style="left:63%; animation-duration:13s; animation-delay:3s;">❄</span>
+    <span class="xmas-flake" style="left:78%; animation-duration:11.5s; animation-delay:5s; font-size:10px;">✦</span>
+    <span class="xmas-flake" style="left:91%; animation-duration:14.5s; animation-delay:1.5s;">❄</span>
+  </div>
+
   <!-- Header -->
   <header class="sticky-top border-bottom border-sand" style="z-index: 40; background: rgba(250,248,245,0.92); backdrop-filter: blur(10px);">
     <div class="container-xl px-2 px-sm-4 px-lg-5">
@@ -53,6 +66,7 @@
         </a>
 
         <div class="d-flex align-items-center gap-1 gap-sm-2">
+          <button id="theme-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;" title="Toggle X'Max Theme">🎄 X'Max</button>
           <button id="lang-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;">EN</button>
           <button id="search-toggle-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Search">
             <i data-lucide="search" style="width:19px;height:19px;"></i>
@@ -84,7 +98,7 @@
   </header>
 
   <!-- Hero -->
-  <section class="pt-4 pb-5 py-lg-5" style="background: rgba(235,229,220,0.3);">
+  <section class="hero-section pt-4 pb-5 py-lg-5" style="background: rgba(235,229,220,0.3);">
     <div class="container-xl px-3 px-sm-4 px-lg-5">
       <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-12 col-lg-6 order-2 order-lg-1">
@@ -96,7 +110,7 @@
             <p data-i18n="hero_desc" class="text-sage-800 mb-4 mx-auto mx-lg-0" style="max-width: 36rem; opacity:.82;">
               ဓာတုပစ္စည်းကင်းစင်ပြီး Sensitive အသားအရေပိုင်ရှင်များပင် စိတ်ချစွာ အသုံးပြုနိုင်သည့် Premium Botanical Skincare Collection။
             </p>
-            <a href="#products" class="btn rounded-pill px-4 px-sm-5 py-3 text-cream border-0 d-inline-flex align-items-center gap-2" style="background:#1f2e1f;">
+            <a href="#products" class="hero-cta-btn btn rounded-pill px-4 px-sm-5 py-3 text-cream border-0 d-inline-flex align-items-center gap-2" style="background:#1f2e1f;">
               <span data-i18n="hero_cta">အခုပဲ ဝယ်ယူမယ်</span>
               <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
             </a>
@@ -353,6 +367,30 @@
     const toast = $('toast');
     const toastMessage = $('toast-message');
     const langToggleBtn = $('lang-toggle-btn');
+    const themeToggleBtn = $('theme-toggle-btn');
+    const xmasBanner = $('xmas-banner');
+    const xmasSnow = $('xmas-snow');
+
+    function applyTheme(theme) {
+      const isXmas = theme === 'xmas';
+      document.documentElement.setAttribute('data-theme', isXmas ? 'xmas' : 'light');
+      if (xmasBanner) xmasBanner.classList.toggle('d-none', !isXmas);
+      if (xmasSnow) xmasSnow.classList.toggle('d-none', !isXmas);
+      if (themeToggleBtn) themeToggleBtn.textContent = isXmas ? "🎄 X'Max" : '🌿 Classic';
+      try { localStorage.setItem('kodex-theme', isXmas ? 'xmas' : 'light'); } catch { }
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('kodex-theme');
+      if (savedTheme === 'light' || savedTheme === 'xmas') applyTheme(savedTheme);
+    } catch { }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'xmas' ? 'light' : 'xmas');
+      });
+    }
     const searchToggleBtn = $('search-toggle-btn');
     const searchBarWrap = $('search-bar-wrap');
     const productSearchInput = $('product-search-input');
