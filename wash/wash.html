@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my" class="scroll-smooth" data-theme="xmas">
+<html lang="my" class="scroll-smooth" data-theme="newyear">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,10 +33,13 @@
 </head>
 <body class="font-sans antialiased">
 
-  <div id="xmas-banner" class="xmas-banner text-center py-2 px-3 fw-medium">
+  <div id="xmas-banner" class="xmas-banner d-none text-center py-2 px-3 fw-medium">
     <span>🎄 Merry Christmas! Holiday Skincare Gifts &amp; Festive Deals ✨</span>
   </div>
-  <div id="xmas-snow" class="xmas-snow" aria-hidden="true">
+  <div id="ny-banner" class="ny-banner text-center py-2 px-3 fw-medium">
+    <span>🥂 Happy New Year! Luxury Gold &amp; Midnight Skincare Collection ✨</span>
+  </div>
+  <div id="xmas-snow" class="xmas-snow d-none" aria-hidden="true">
     <span class="xmas-flake" style="left:6%; animation-duration:11s; animation-delay:0s;">❄</span>
     <span class="xmas-flake" style="left:18%; animation-duration:14s; animation-delay:2s; font-size:10px;">✦</span>
     <span class="xmas-flake" style="left:31%; animation-duration:12s; animation-delay:4s;">❄</span>
@@ -44,6 +47,15 @@
     <span class="xmas-flake" style="left:63%; animation-duration:13s; animation-delay:3s;">❄</span>
     <span class="xmas-flake" style="left:78%; animation-duration:11.5s; animation-delay:5s; font-size:10px;">✦</span>
     <span class="xmas-flake" style="left:91%; animation-duration:14.5s; animation-delay:1.5s;">❄</span>
+  </div>
+  <div id="ny-confetti" class="ny-confetti" aria-hidden="true">
+    <span class="ny-spark" style="left:8%; animation-duration:10.5s; animation-delay:0s;">✦</span>
+    <span class="ny-spark" style="left:22%; animation-duration:13.5s; animation-delay:2s; font-size:10px;">★</span>
+    <span class="ny-spark" style="left:36%; animation-duration:11.5s; animation-delay:3.5s;">✧</span>
+    <span class="ny-spark" style="left:52%; animation-duration:14s; animation-delay:1s; font-size:11px;">✦</span>
+    <span class="ny-spark" style="left:68%; animation-duration:12s; animation-delay:2.5s;">★</span>
+    <span class="ny-spark" style="left:83%; animation-duration:11s; animation-delay:4s; font-size:10px;">✧</span>
+    <span class="ny-spark" style="left:93%; animation-duration:13s; animation-delay:1.5s;">✦</span>
   </div>
 
   <!-- Header -->
@@ -66,7 +78,7 @@
         </a>
 
         <div class="d-flex align-items-center gap-1 gap-sm-2">
-          <button id="theme-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;" title="Toggle X'Max Theme">🎄 X'Max</button>
+          <button id="theme-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;" title="Switch Theme">🥂 New Year</button>
           <button id="lang-toggle-btn" class="btn btn-sm rounded-pill border border-sand text-sage-900 px-2 px-sm-3" style="font-size:12px;">EN</button>
           <button id="search-toggle-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Search">
             <i data-lucide="search" style="width:19px;height:19px;"></i>
@@ -370,25 +382,33 @@
     const themeToggleBtn = $('theme-toggle-btn');
     const xmasBanner = $('xmas-banner');
     const xmasSnow = $('xmas-snow');
+    const nyBanner = $('ny-banner');
+    const nyConfetti = $('ny-confetti');
+
+    const THEME_ORDER = ['newyear', 'xmas', 'light'];
+    const THEME_LABELS = { newyear: '🥂 New Year', xmas: "🎄 X'Max", light: '🌿 Classic' };
 
     function applyTheme(theme) {
-      const isXmas = theme === 'xmas';
-      document.documentElement.setAttribute('data-theme', isXmas ? 'xmas' : 'light');
-      if (xmasBanner) xmasBanner.classList.toggle('d-none', !isXmas);
-      if (xmasSnow) xmasSnow.classList.toggle('d-none', !isXmas);
-      if (themeToggleBtn) themeToggleBtn.textContent = isXmas ? "🎄 X'Max" : '🌿 Classic';
-      try { localStorage.setItem('kodex-theme', isXmas ? 'xmas' : 'light'); } catch { }
+      const next = THEME_ORDER.includes(theme) ? theme : 'newyear';
+      document.documentElement.setAttribute('data-theme', next);
+      if (xmasBanner) xmasBanner.classList.toggle('d-none', next !== 'xmas');
+      if (xmasSnow) xmasSnow.classList.toggle('d-none', next !== 'xmas');
+      if (nyBanner) nyBanner.classList.toggle('d-none', next !== 'newyear');
+      if (nyConfetti) nyConfetti.classList.toggle('d-none', next !== 'newyear');
+      if (themeToggleBtn) themeToggleBtn.textContent = THEME_LABELS[next];
+      try { localStorage.setItem('kodex-theme', next); } catch { }
     }
 
     try {
       const savedTheme = localStorage.getItem('kodex-theme');
-      if (savedTheme === 'light' || savedTheme === 'xmas') applyTheme(savedTheme);
+      if (THEME_ORDER.includes(savedTheme)) applyTheme(savedTheme);
     } catch { }
 
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        applyTheme(cur === 'xmas' ? 'light' : 'xmas');
+        const cur = document.documentElement.getAttribute('data-theme') || 'newyear';
+        const idx = THEME_ORDER.indexOf(cur);
+        applyTheme(THEME_ORDER[(idx + 1) % THEME_ORDER.length]);
       });
     }
     const searchToggleBtn = $('search-toggle-btn');
