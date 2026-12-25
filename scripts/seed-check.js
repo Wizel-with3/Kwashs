@@ -36,4 +36,34 @@ for (const name of ["products", "orders"]) {
   }
 }
 
-process.exit(failed ? 1 : 0);
+async function checkPostgres() {
+  const databaseUrl = String(process.env.DATABASE_URL || "").trim();
+  if (!databaseUrl) {
+    console.log("INFO DATABASE_URL not set; skipped live PostgreSQL row-count check.");
+    return;
+  }
+  const { Pool } = require("pg");
+  const isLocal = /localhost|127\.0\.0\.1/i.test(databaseUrl);
+  const ssl = process.env.PGSSLMODE === "disable" || isLocal ? false : { rejectUnauthorized: false };
+  const pool = new Pool({ connectionString: databaseUrl, ssl, max: 2 });
+  try {
+    for (const table of ["products", "orders"]) {
+      try {
+        const res = await pool.query(`SELECT COUNT(*)::int AS c FROM ${table}`);
+        const count = res.rows[0].c;
+        report(`PostgreSQL table "${table}" readable`, true, `${count} rows (seed only runs when 0)`);
+      } catch (err) {
+        report(`PostgreSQL table "${table}" readable`, false, err.message);
+      }
+    }
+  } finally {
+    await pool.end().catch(() => { });
+  }
+}
+
+checkPostgres()
+  .then(() => process.exit(failed ? 1 : 0))
+  .catch((err) => {
+    console.error("FAIL PostgreSQL check:", err.message);
+    process.exit(1);
+  });
