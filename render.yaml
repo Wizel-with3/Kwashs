@@ -17,6 +17,8 @@ services:
         value: /opt/render/project/src/backend/data
       - key: DATABASE_URL
         sync: false
+      - key: R2_PUBLIC_BASE_URL
+        value: https://pub-4236f3a094e24f33bba7020e83fc89ee.r2.dev
       - key: ADMIN_PASSCODE
         generateValue: true
       - key: TELEGRAM_BOT_TOKEN

@@ -56,6 +56,8 @@ const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_PASSCODE = String(process.env.ADMIN_PASSCODE || "");
 const TELEGRAM_BOT_TOKEN = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
 const TELEGRAM_CHAT_ID = String(process.env.TELEGRAM_CHAT_ID || "").trim();
+const DEFAULT_R2_BASE_URL = "https://pub-4236f3a094e24f33bba7020e83fc89ee.r2.dev";
+const R2_PUBLIC_BASE_URL = String(process.env.R2_PUBLIC_BASE_URL || DEFAULT_R2_BASE_URL).trim().replace(/\/+$/, "");
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
@@ -458,11 +460,12 @@ function normalizeProductImage(raw) {
   const val = typeof raw === "string" ? raw.trim() : "";
   if (!val) return "";
   if (val.startsWith("data:image/")) return saveDataUrlImage(val);
+  if (/^https:\/\//i.test(val) && val.length <= 500) return val;
   const cleaned = val.replace(/^\/+/, "");
   if (/^(img|uploads)\/[a-zA-Z0-9._\/-]+$/.test(cleaned) && !cleaned.includes("..")) {
     return cleaned;
   }
-  throw Object.assign(new Error("Image must be an uploaded PNG/JPG/WEBP or path like img/file.jpg."), { statusCode: 400 });
+  throw Object.assign(new Error("Image must be an uploaded PNG/JPG/WEBP, https:// URL, or path like img/file.jpg."), { statusCode: 400 });
 }
 
 function validateNewProduct(body, products) {
@@ -823,6 +826,28 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/data/products.json" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-static" })) return;
       sendJson(res, 200, await db.getProducts());
+      return;
+    }
+
+    if (pathname === "/config.js" && req.method === "GET") {
+      const cfg = [
+        `window.KODEX_R2_BASE_URL = ${JSON.stringify(R2_PUBLIC_BASE_URL)};`,
+        `window.resolveProductImg = function(raw) {`,
+        `  var v = String(raw || "").trim();`,
+        `  if (!v) return "";`,
+        `  if (/^(https?:|data:|blob:)/i.test(v)) return v;`,
+        `  var cleaned = v.replace(/^\\/+/, "");`,
+        `  if (/^img\\//i.test(cleaned) && window.KODEX_R2_BASE_URL) {`,
+        `    return window.KODEX_R2_BASE_URL + "/products/" + cleaned.slice(4);`,
+        `  }`,
+        `  return "/" + cleaned;`,
+        `};`
+      ].join("\n");
+      res.writeHead(200, securityHeaders({
+        "Content-Type": "text/javascript; charset=utf-8",
+        "Cache-Control": "no-store"
+      }));
+      res.end(cfg);
       return;
     }
 

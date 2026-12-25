@@ -28,8 +28,9 @@
       }
     }
   </script>
-    <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/css/themes.css">
   <link rel="stylesheet" href="/wash/css/wash.css">
+  <script src="/config.js"></script>
 </head>
 <body class="font-sans antialiased">
 
@@ -130,7 +131,7 @@
         </div>
         <div class="col-12 col-lg-6 order-1 order-lg-2">
           <div class="hero-image-wrap mx-auto rounded-4 overflow-hidden shadow-lg w-100">
-            <img src="img/all.jpeg" alt="KodeX Wash Collection" onerror="this.src='img/4set.jpeg'" class="w-100 h-100 object-fit-cover d-block">
+            <img id="hero-img" src="https://pub-4236f3a094e24f33bba7020e83fc89ee.r2.dev/products/all.jpeg" alt="KodeX Wash Collection" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=(window.resolveProductImg?window.resolveProductImg('img/4set.jpeg'):'img/4set.jpeg');}else{this.src='https://placehold.co/600x750/f4f7f4/1f2e1f?text=KodeX+Wash';}" class="w-100 h-100 object-fit-cover d-block">
           </div>
         </div>
       </div>
@@ -171,7 +172,7 @@
       <div class="row g-0">
         <div class="col-12 col-sm-6 bg-sage-50 qv-image-col">
           <div class="ratio ratio-1x1 h-100">
-            <img id="qv-image" src="" alt="" class="w-100 h-100 object-fit-cover">
+            <img id="qv-image" src="" alt="" onerror="this.src='https://placehold.co/600x600/f4f7f4/1f2e1f?text=No+Image'" class="w-100 h-100 object-fit-cover">
           </div>
         </div>
         <div class="col-12 col-sm-6">
@@ -501,7 +502,8 @@
           : stock <= 5
             ? `<span class="badge rounded-pill" style="background:#fff3cd;color:#8a5a00;">Low: ${stock}</span>`
             : `<span class="badge rounded-pill" style="background:#dff3e3;color:#1f6a3a;">In Stock: ${stock}</span>`;
-        const image = p.studio || p.image || 'https://placehold.co/600x750/f4f7f4/1f2e1f?text=No+Image';
+        const rawImg = p.studio || p.image || '';
+        const image = (window.resolveProductImg ? window.resolveProductImg(rawImg) : rawImg) || 'https://placehold.co/600x750/f4f7f4/1f2e1f?text=No+Image';
         return `
           <div class="col-12 col-sm-6 col-lg-4 col-xl-3 d-flex">
             <article class="product-card bg-white rounded-4 p-3 border w-100 d-flex flex-column h-100" style="border-color:#EBE5DC !important;">
@@ -582,7 +584,7 @@
       const p = products.find((x) => x.id === id);
       if (!p) return;
       quickViewProductId = p.id;
-      $('qv-image').src = p.studio || p.image || '';
+      $('qv-image').src = (window.resolveProductImg ? window.resolveProductImg(p.studio || p.image || '') : (p.studio || p.image || '')) || 'https://placehold.co/600x600/f4f7f4/1f2e1f?text=No+Image';
       $('qv-image').alt = p.name || '';
       $('qv-title').textContent = p.name || '';
       $('qv-mm-name').textContent = p.mmName || '';
@@ -661,7 +663,7 @@
       } else {
         cartItemsContainer.innerHTML = cart.map((item) => `
           <div class="d-flex gap-3 bg-white p-3 rounded-4 border" style="border-color:rgba(235,229,220,.7)!important;">
-            <img src="${esc(item.studio || item.image || '')}" alt="${esc(item.name)}" onerror="this.src='https://placehold.co/200x240/f4f7f4/1f2e1f?text=No+Image'" class="rounded-3 bg-sage-50 flex-shrink-0" style="width:72px;height:88px;object-fit:cover;">
+            <img src="${esc((window.resolveProductImg ? window.resolveProductImg(item.studio || item.image || '') : (item.studio || item.image || '')) || '')}" alt="${esc(item.name)}" onerror="this.src='https://placehold.co/200x240/f4f7f4/1f2e1f?text=No+Image'" class="rounded-3 bg-sage-50 flex-shrink-0" style="width:72px;height:88px;object-fit:cover;">
             <div class="flex-grow-1 d-flex flex-column justify-content-between min-w-0">
               <div>
                 <h4 class="font-serif small fw-semibold text-sage-900 text-truncate mb-1">${esc(item.name)}</h4>
