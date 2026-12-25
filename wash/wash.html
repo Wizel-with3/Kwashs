@@ -28,61 +28,8 @@
       }
     }
   </script>
-  <style>
-    body { background:#FAF8F5; color:#1f2e1f; overflow-x:hidden; }
-    html,body { scrollbar-width:none; -ms-overflow-style:none; }
-    html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; }
-    .no-scrollbar::-webkit-scrollbar { display:none; }
-    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
-    .animate-marquee { display:flex; width:max-content; animation:marquee 28s linear infinite; }
-    @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-    .studio-frame { background:radial-gradient(circle at 50% 38%,#fff 0%,#f5f2ec 64%,#e8e3d9 100%); box-shadow:inset 0 0 36px rgba(45,66,45,.05); }
-
-    /* Bootstrap compatibility */
-    .text-sage-900{color:#1f2e1f!important;}
-    .text-sage-800{color:#2d422d!important;}
-    .text-sage-600{color:#4a6b4a!important;}
-    .text-cream{color:#FAF8F5!important;}
-    .bg-cream{background:#FAF8F5!important;}
-    .bg-sage-50{background:#f4f7f4!important;}
-    .bg-sage-100{background:#e3ebe3!important;}
-    .bg-sage-800{background:#2d422d!important;}
-    .bg-sage-900{background:#1f2e1f!important;}
-    .bg-sand{background:#EBE5DC!important;}
-    .border-sand{border-color:#EBE5DC!important;}
-    a.text-sage-800:hover,a.text-sage-900:hover,.hover\:text-sage-900:hover{color:#1f2e1f!important;}
-    .object-fit-cover{object-fit:cover;}
-    .object-fit-contain{object-fit:contain;}
-    /* Myanmar language typography enhancements */
-    .my-text { line-height: 1.6; font-family: 'Noto Sans Myanmar', sans-serif; }
-    .my-heading { line-height: 1.3; font-weight: 600; }
-    .my-caption { font-size: 0.875rem; color: var(--kx-soft-muted); }
-    .my-bg { background: rgba(250,248,245,0.8); backdrop-filter: blur(4px); }
-    .my-border { border-color: var(--kx-border); }
-    .my-radius { border-radius: 0.75rem; }
-    /* Prevent layout-shifts with long Myanmar text */
-    h1, h2, h3, h4, h5, h6 { hyphens: auto; min-height: 1.2em; }
-    /* Scrollbar styles */
-    .scroll-y { overflow-y: auto; }
-    .scroll-y::-webkit-scrollbar { width: 6px; }
-    .scroll-y::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
-    /* Responsive refinements */
-    .brand-logo { font-size: clamp(1.35rem, 4vw, 1.9rem); }
-    .hero-image-wrap { max-width: 32rem; aspect-ratio: 4 / 5; }
-    .qv-modal-card, .checkout-modal-card { max-height: 92vh; overflow-y: auto; }
-    .qv-image-col { min-height: 220px; }
-
-    @media (max-width: 991.98px) {
-      .hero-image-wrap { max-width: 24rem; }
-    }
-    @media (max-width: 575.98px) {
-      .header-inner { min-height: 4.25rem !important; }
-      .hero-image-wrap { max-width: 20rem; aspect-ratio: 4 / 4.5; }
-      .qv-image-col { max-height: 260px; overflow: hidden; }
-      #cart-drawer { width: 100vw !important; }
-      .filter-bar { -webkit-overflow-scrolling: touch; }
-    }
-  </style>
+    <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/wash/css/wash.css">
 </head>
 <body class="font-sans antialiased">
 
@@ -279,30 +226,74 @@
         </div>
         <button id="checkout-close-btn" class="btn btn-link p-2 text-sage-900 rounded-circle" aria-label="Close"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
       </div>
-      <form id="checkout-form" class="p-3 p-sm-4">
-        <div class="mb-3">
-          <label class="form-label small fw-medium text-sage-800">နာမည်</label>
-          <input id="cust-name" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="သင့်နာမည်">
+      <form id="checkout-form" class="p-3 p-sm-4 overflow-auto" style="max-height: 80vh;" novalidate>
+        <div class="btn-group w-100 mb-3" role="group" aria-label="Order type">
+          <button type="button" class="btn btn-sm btn-outline-success active" data-order-type="self">ကိုယ့်အတွက်</button>
+          <button type="button" class="btn btn-sm btn-outline-success" data-order-type="other">သူများအတွက်</button>
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-medium text-sage-800">ဖုန်း</label>
-          <input id="cust-phone" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="09xxxxxxxxx">
+          <label class="form-label small fw-medium text-sage-800" for="cust-name">နာမည်</label>
+          <input id="cust-name" required maxlength="80" class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="သင့်နာမည်">
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-medium text-sage-800">လိပ်စာ</label>
-          <textarea id="cust-address" rows="2" required class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="ပို့ဆောင်ရန်လိပ်စာ"></textarea>
+          <label class="form-label small fw-medium text-sage-800" for="cust-phone">ဖုန်း</label>
+          <input id="cust-phone" type="tel" required maxlength="20" class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="09xxxxxxxxx">
+        </div>
+        <div id="checkout-self-wrap" class="mb-3">
+          <label class="form-label small fw-medium text-sage-800" for="cust-address">လိပ်စာ</label>
+          <textarea id="cust-address" rows="2" maxlength="300" class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="ပို့ဆောင်ရန်လိပ်စာ"></textarea>
+        </div>
+        <div id="checkout-other-wrap" class="d-none p-3 mb-3 rounded-3" style="background: rgba(235,229,220,.25); border: 1px solid #EBE5DC;">
+          <p class="small fw-semibold text-sage-900 mb-2">လက်ခံသူ အချက်အလက်</p>
+          <div class="mb-2">
+            <label class="form-label small fw-medium text-sage-800" for="cust-recipient-name">လက်ခံသူနာမည်</label>
+            <input id="cust-recipient-name" maxlength="80" class="form-control rounded-3 bg-white" style="border-color:#EBE5DC;" placeholder="လက်ခံသူ၏ အမည်">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-medium text-sage-800" for="cust-recipient-contact">လက်ခံသူ၏လိပ်စာ (ဖုန်း / တည်နေရာ)</label>
+            <input id="cust-recipient-contact" maxlength="120" class="form-control rounded-3 bg-white" style="border-color:#EBE5DC;" placeholder="09xxxxxxxxx သို့မဟုတ် တည်နေရာ">
+          </div>
+          <div>
+            <label class="form-label small fw-medium text-sage-800" for="cust-recipient-address">လက်ခံသူ၏နေရပ်လိပ်စာ</label>
+            <textarea id="cust-recipient-address" rows="2" maxlength="300" class="form-control rounded-3 bg-white" style="border-color:#EBE5DC;" placeholder="လက်ခံသူ၏ နေရပ်လိပ်စာ အပြည့်အစုံ"></textarea>
+          </div>
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-medium text-sage-800">ငွေပေးချေမှု</label>
+          <label class="form-label small fw-medium text-sage-800" for="cust-note">မှတ်ချက်</label>
+          <textarea id="cust-note" rows="2" maxlength="250" class="form-control rounded-3" style="border-color:#EBE5DC;" placeholder="အမှာစာ (သို့) ပို့ဆောင်ရေးအတွက် မှတ်ချက် (ရှိလျှင်)"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium text-sage-800" for="cust-payment">ငွေပေးချေမှု</label>
           <select id="cust-payment" class="form-select rounded-3" style="border-color:#EBE5DC;">
             <option value="COD">COD (ပို့ဆောင်စဉ်ငွေပေး)</option>
             <option value="KPay">KPay</option>
             <option value="WavePay">WavePay</option>
           </select>
         </div>
-        <div class="pt-3 border-top d-flex align-items-center justify-content-between mb-3" style="border-color:rgba(235,229,220,.7)!important;">
-          <span class="small fw-medium text-sage-900">စုစုပေါင်း</span>
-          <span id="checkout-total-display" class="font-serif fs-4 fw-bold text-sage-900">0 MMK</span>
+        <div id="checkout-wallet-wrap" class="d-none p-3 mb-3 rounded-3" style="background: rgba(235,229,220,.25); border: 1px solid #EBE5DC;">
+          <p class="small fw-semibold text-sage-900 mb-2">KPay / WavePay အချက်အလက်</p>
+          <div class="mb-2">
+            <label class="form-label small fw-medium text-sage-800" for="cust-wallet-acc-name">Acc အမည်</label>
+            <input id="cust-wallet-acc-name" maxlength="80" class="form-control rounded-3 bg-white" style="border-color:#EBE5DC;" placeholder="ငွေလွှဲသည့် အကောင့်အမည်">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-medium text-sage-800" for="cust-wallet-phone">ဖုန်းနံပါတ်</label>
+            <input id="cust-wallet-phone" type="tel" maxlength="20" class="form-control rounded-3 bg-white" style="border-color:#EBE5DC;" placeholder="09xxxxxxxxx">
+          </div>
+          <div>
+            <label class="form-label small fw-medium text-sage-800" for="cust-wallet-slip">စလစ်ပုံ (ရှိလျှင်)</label>
+            <input id="cust-wallet-slip" type="file" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm rounded-3 bg-white" style="border-color:#EBE5DC;">
+          </div>
+        </div>
+        <div class="pt-3 border-top mb-3" style="border-color:rgba(235,229,220,.7)!important;">
+          <div class="d-flex align-items-center justify-content-between small text-sage-600 mb-1">
+            <span>ပို့ဆောင်ခ</span>
+            <span id="checkout-delivery-display">2,500 MMK</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="small fw-medium text-sage-900">စုစုပေါင်း</span>
+            <span id="checkout-total-display" class="font-serif fs-4 fw-bold text-sage-900">0 MMK</span>
+          </div>
         </div>
         <button type="submit" id="confirm-order-btn" class="btn w-100 rounded-pill py-3 text-cream fw-semibold border-0" style="background:#1f2e1f;">အော်ဒါအတည်ပြုမည်</button>
       </form>
@@ -669,9 +660,34 @@
     $('cart-close-btn').addEventListener('click', closeCart);
     cartOverlay.addEventListener('click', closeCart);
 
+    const DELIVERY_FEE = 2500;
+    let checkoutOrderType = 'self';
+    let checkoutInFlight = false;
+
+    const checkoutSelfWrap = $('checkout-self-wrap');
+    const checkoutOtherWrap = $('checkout-other-wrap');
+    const checkoutWalletWrap = $('checkout-wallet-wrap');
+    const custPaymentEl = $('cust-payment');
+
+    document.querySelectorAll('[data-order-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        checkoutOrderType = btn.dataset.orderType === 'other' ? 'other' : 'self';
+        document.querySelectorAll('[data-order-type]').forEach((b) => b.classList.toggle('active', b === btn));
+        checkoutSelfWrap.classList.toggle('d-none', checkoutOrderType === 'other');
+        checkoutOtherWrap.classList.toggle('d-none', checkoutOrderType !== 'other');
+      });
+    });
+
+    custPaymentEl.addEventListener('change', () => {
+      const isWallet = custPaymentEl.value === 'KPay' || custPaymentEl.value === 'WavePay';
+      checkoutWalletWrap.classList.toggle('d-none', !isWallet);
+    });
+
     checkoutBtn.addEventListener('click', () => {
       if (!cart.length) return;
-      checkoutTotalDisplay.textContent = fmt(cart.reduce((s, i) => s + i.price * i.qty, 0));
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      $('checkout-delivery-display').textContent = fmt(DELIVERY_FEE);
+      checkoutTotalDisplay.textContent = fmt(subtotal + DELIVERY_FEE);
       closeCart();
       checkoutModal.classList.remove('d-none');
       checkoutModal.classList.add('d-flex');
@@ -687,17 +703,55 @@
 
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!cart.length) return;
+      if (!cart.length || checkoutInFlight) return;
 
+      const isValidPhone = (v) => /^09\d{7,10}$/.test(String(v || '').replace(/[\s-]/g, ''));
       const name = $('cust-name').value.trim();
       const phone = $('cust-phone').value.trim();
-      const address = $('cust-address').value.trim();
-      const payment = $('cust-payment').value;
+      const note = $('cust-note').value.trim();
+      const payment = custPaymentEl.value;
 
       if (name.length < 2) { showToast('နာမည်ကို မှန်ကန်စွာ ဖြည့်သွင်းပေးပါ။'); return; }
-      if (!/^09\d{7,10}$/.test(phone.replace(/[\s-]/g, ''))) { showToast('ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်ပါ။ (09xxxxxxxxx)'); return; }
-      if (address.length < 5) { showToast('လိပ်စာကို ပြည့်စုံစွာ ဖြည့်ပေးပါ။'); return; }
+      if (!isValidPhone(phone)) { showToast('ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်ပါ။ (09xxxxxxxxx)'); return; }
 
+      let address = '';
+      let recipient = null;
+      if (checkoutOrderType === 'self') {
+        address = $('cust-address').value.trim();
+        if (address.length < 5) { showToast('လိပ်စာကို ပြည့်စုံစွာ ဖြည့်ပေးပါ။'); return; }
+      } else {
+        const rName = $('cust-recipient-name').value.trim();
+        const rContact = $('cust-recipient-contact').value.trim();
+        const rAddress = $('cust-recipient-address').value.trim();
+        if (rName.length < 2) { showToast('လက်ခံသူနာမည် ထည့်သွင်းပါ။'); return; }
+        if (rContact.length < 5) { showToast('လက်ခံသူ၏လိပ်စာ (ဖုန်း/တည်နေရာ) ထည့်သွင်းပါ။'); return; }
+        if (rAddress.length < 5) { showToast('လက်ခံသူ၏နေရပ်လိပ်စာ ထည့်သွင်းပါ။'); return; }
+        address = rAddress;
+        recipient = { name: rName, contact: rContact, address: rAddress };
+      }
+
+      const payload = {
+        orderType: checkoutOrderType,
+        customerName: name,
+        phone,
+        address,
+        note,
+        payment,
+        items: cart.map((item) => ({ id: item.id, qty: item.qty }))
+      };
+      if (recipient) payload.recipient = recipient;
+      if (payment === 'KPay' || payment === 'WavePay') {
+        const walletAccountName = $('cust-wallet-acc-name').value.trim();
+        const walletPhone = $('cust-wallet-phone').value.trim();
+        if (walletAccountName.length < 2) { showToast('KPay/WavePay အကောင့်အမည် ထည့်သွင်းပါ။'); return; }
+        if (!isValidPhone(walletPhone)) { showToast('KPay/WavePay ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်ပါ။ (09xxxxxxxxx)'); return; }
+        const slipInput = $('cust-wallet-slip');
+        payload.walletAccountName = walletAccountName;
+        payload.walletPhone = walletPhone;
+        payload.hasSlip = Boolean(slipInput && slipInput.files && slipInput.files[0]);
+      }
+
+      checkoutInFlight = true;
       confirmOrderBtn.disabled = true;
       confirmOrderBtn.textContent = 'Processing...';
 
@@ -705,20 +759,14 @@
         const res = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerName: name,
-            phone,
-            address,
-            payment,
-            items: cart.map((item) => ({ id: item.id, qty: item.qty }))
-          })
+          body: JSON.stringify(payload)
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
 
         addOrderToHistory(data.order || {
           createdAt: new Date().toISOString(),
-          total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+          total: cart.reduce((s, i) => s + i.price * i.qty, 0) + DELIVERY_FEE,
           payment,
           status: 'Pending',
           items: cart.map((i) => ({ name: i.name, qty: i.qty }))
@@ -729,12 +777,18 @@
         updateCartUI();
         renderProducts();
         checkoutForm.reset();
+        checkoutOrderType = 'self';
+        document.querySelectorAll('[data-order-type]').forEach((b) => b.classList.toggle('active', b.dataset.orderType === 'self'));
+        checkoutSelfWrap.classList.remove('d-none');
+        checkoutOtherWrap.classList.add('d-none');
+        checkoutWalletWrap.classList.add('d-none');
         closeCheckoutModal();
         showToast(i18n[currentLang].toast_checkout);
       } catch (err) {
         console.error('Order submit failed:', err);
         showToast(err.message || 'အော်ဒါတင်ရာတွင် အမှားအယွင်းရှိပါသည်။');
       } finally {
+        checkoutInFlight = false;
         confirmOrderBtn.disabled = false;
         confirmOrderBtn.textContent = 'အော်ဒါအတည်ပြုမည်';
       }

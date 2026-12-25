@@ -1,0 +1,55 @@
+
+body { background:#FAF8F5; color:#1f2e1f; overflow-x:hidden; }
+html,body { scrollbar-width:none; -ms-overflow-style:none; }
+html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; }
+.no-scrollbar::-webkit-scrollbar { display:none; }
+.no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+.animate-marquee { display:flex; width:max-content; animation:marquee 28s linear infinite; }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.studio-frame { background:radial-gradient(circle at 50% 38%,#fff 0%,#f5f2ec 64%,#e8e3d9 100%); box-shadow:inset 0 0 36px rgba(45,66,45,.05); }
+
+/* Bootstrap compatibility */
+.text-sage-900{color:#1f2e1f!important;}
+.text-sage-800{color:#2d422d!important;}
+.text-sage-600{color:#4a6b4a!important;}
+.text-cream{color:#FAF8F5!important;}
+.bg-cream{background:#FAF8F5!important;}
+.bg-sage-50{background:#f4f7f4!important;}
+.bg-sage-100{background:#e3ebe3!important;}
+.bg-sage-800{background:#2d422d!important;}
+.bg-sage-900{background:#1f2e1f!important;}
+.bg-sand{background:#EBE5DC!important;}
+.border-sand{border-color:#EBE5DC!important;}
+a.text-sage-800:hover,a.text-sage-900:hover,.hover\:text-sage-900:hover{color:#1f2e1f!important;}
+.object-fit-cover{object-fit:cover;}
+.object-fit-contain{object-fit:contain;}
+/* Myanmar language typography enhancements */
+.my-text { line-height: 1.6; font-family: 'Noto Sans Myanmar', sans-serif; }
+.my-heading { line-height: 1.3; font-weight: 600; }
+.my-caption { font-size: 0.875rem; color: var(--kx-soft-muted); }
+.my-bg { background: rgba(250,248,245,0.8); backdrop-filter: blur(4px); }
+.my-border { border-color: var(--kx-border); }
+.my-radius { border-radius: 0.75rem; }
+/* Prevent layout-shifts with long Myanmar text */
+h1, h2, h3, h4, h5, h6 { hyphens: auto; min-height: 1.2em; }
+/* Scrollbar styles */
+.scroll-y { overflow-y: auto; }
+.scroll-y::-webkit-scrollbar { width: 6px; }
+.scroll-y::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
+/* Responsive refinements */
+.brand-logo { font-size: clamp(1.35rem, 4vw, 1.9rem); }
+.hero-image-wrap { max-width: 32rem; aspect-ratio: 4 / 5; }
+.qv-modal-card, .checkout-modal-card { max-height: 92vh; overflow-y: auto; }
+.qv-image-col { min-height: 220px; }
+
+@media (max-width: 991.98px) {
+  .hero-image-wrap { max-width: 24rem; }
+}
+@media (max-width: 575.98px) {
+  .header-inner { min-height: 4.25rem !important; }
+  .hero-image-wrap { max-width: 20rem; aspect-ratio: 4 / 4.5; }
+  .qv-image-col { max-height: 260px; overflow: hidden; }
+  #cart-drawer { width: 100vw !important; }
+  .filter-bar { -webkit-overflow-scrolling: touch; }
+}
+  

@@ -38,6 +38,7 @@ const ADMIN_DIR = path.join(ROOT, "admin");
 const DATA_DIR = path.join(__dirname, "data");
 const PRODUCTS_PATH = path.join(DATA_DIR, "products.json");
 const ORDERS_PATH = path.join(DATA_DIR, "orders.json");
+const ADMIN_AUTH_PATH = path.join(DATA_DIR, "admin-auth.json");
 const PRODUCTS_SEED_PATH = path.join(__dirname, "seed", "products.json");
 const ORDERS_SEED_PATH = path.join(__dirname, "seed", "orders.json");
 const IMAGE_DIR = path.join(PUBLIC_DIR, "img");
@@ -167,8 +168,51 @@ function safeEqual(a, b) {
   try { return timingSafeEqual(aa, bb); } catch { return false; }
 }
 
+function readAdminAuth() {
+  try {
+    const raw = fs.readFileSync(ADMIN_AUTH_PATH, "utf8");
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      typeof parsed.salt === "string" &&
+      typeof parsed.hash === "string" &&
+      parsed.salt.length >= 16 &&
+      parsed.hash.length >= 64
+    ) {
+      return parsed;
+    }
+  } catch { }
+  return null;
+}
+
+function hashPasscode(passcode, saltHex) {
+  const salt = saltHex || nodeCrypto.randomBytes(16).toString("hex");
+  const hash = nodeCrypto.scryptSync(String(passcode || ""), salt, 64).toString("hex");
+  return { salt, hash, updatedAt: new Date().toISOString() };
+}
+
 function isAdminPassConfigured() {
-  return typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12;
+  return Boolean(readAdminAuth()) || (typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12);
+}
+
+function verifyAdminPasscode(passcode) {
+  if (typeof passcode !== "string" || !passcode) return false;
+  const stored = readAdminAuth();
+  if (stored) {
+    try {
+      const candidate = nodeCrypto.scryptSync(passcode, stored.salt, 64);
+      const expected = Buffer.from(stored.hash, "hex");
+      if (candidate.length !== expected.length) return false;
+      return timingSafeEqual(candidate, expected);
+    } catch {
+      return false;
+    }
+  }
+  if (typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12) {
+    return safeEqual(passcode, ADMIN_PASSCODE);
+  }
+  return false;
 }
 
 const adminSessions = new Map();
@@ -186,9 +230,22 @@ function createAdminSession() {
   return token;
 }
 
-function isAdminSession(req) {
+function getAdminToken(req) {
   const cookies = parseCookies(req);
-  const token = req.headers["x-admin-token"] || cookies.get("x-admin-token") || null;
+  const headerToken = req.headers["x-admin-token"];
+  if (typeof headerToken === "string" && headerToken) return headerToken;
+  const cookieToken = cookies.get("x-admin-token");
+  if (typeof cookieToken === "string" && cookieToken) return cookieToken;
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && /^Bearer\s+/i.test(auth)) {
+    const token = auth.replace(/^Bearer\s+/i, "").trim();
+    if (token) return token;
+  }
+  return null;
+}
+
+function isAdminSession(req) {
+  const token = getAdminToken(req);
   if (typeof token !== "string" || !token || token.length > 200) return false;
   const s = adminSessions.get(token);
   if (!s) return false;
@@ -200,8 +257,7 @@ function isAdminSession(req) {
 }
 
 function revokeAdminSession(req) {
-  const cookies = parseCookies(req);
-  const token = req.headers["x-admin-token"] || cookies.get("x-admin-token");
+  const token = getAdminToken(req);
   if (typeof token === "string" && token) adminSessions.delete(token);
 }
 
@@ -241,15 +297,35 @@ function readJsonBody(req) {
       bytes += chunk.length;
       if (bytes > MAX_BODY_BYTES) {
         reject(Object.assign(new Error("Request body is too large."), { statusCode: 413 }));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
     });
     req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8");
+      if (!raw) {
+        resolve({});
+        return;
+      }
+      // Prefer JSON. Accept it regardless of Content-Type because some clients
+      // send text/plain or omit the header. Only fall back to form-encoding
+      // when the body is not JSON at all (no JSON object/array), which is the
+      // classic urlencoded/FormData fallback path.
       try {
-        const raw = Buffer.concat(chunks).toString("utf8");
-        resolve(raw ? JSON.parse(raw) : {});
+        resolve(JSON.parse(raw));
+        return;
+      } catch { }
+      if (raw.trim().startsWith("{") || raw.trim().startsWith("[")) {
+        reject(Object.assign(new Error("Request body must be valid JSON."), { statusCode: 400 }));
+        return;
+      }
+      try {
+        const params = Object.fromEntries(new URLSearchParams(raw));
+        // FormData/urlencoded may nest a JSON "items" field; decode it.
+        if (typeof params.items === "string") {
+          try { params.items = JSON.parse(params.items); } catch { }
+        }
+        resolve(params);
       } catch {
         reject(Object.assign(new Error("Request body must be valid JSON."), { statusCode: 400 }));
       }
@@ -383,19 +459,67 @@ function validateNewProduct(body, products) {
   };
 }
 
+const DELIVERY_FEE = 2500;
+
 function validateOrder(body, productsById) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw Object.assign(new Error("Order data is invalid."), { statusCode: 400 });
   }
+  const orderType = typeof body.orderType === "string" ? body.orderType.trim() : "self";
+  if (!["self", "other"].includes(orderType)) {
+    throw Object.assign(new Error("Invalid order type."), { statusCode: 400 });
+  }
+
   const name = typeof body.customerName === "string" ? body.customerName.trim() : "";
   const phoneRaw = typeof body.phone === "string" ? body.phone.trim() : "";
   const phone = phoneRaw.replace(/[\s-]/g, "");
-  const address = typeof body.address === "string" ? body.address.trim() : "";
+  const note = typeof body.note === "string" ? body.note.trim() : "";
   const payment = typeof body.payment === "string" ? body.payment.trim() : "COD";
+  const paymentMethod = payment === "Wave" ? "WavePay" : payment;
+
   if (name.length < 2 || name.length > 80) throw Object.assign(new Error("Invalid name."), { statusCode: 400 });
   if (!/^09\d{7,10}$/.test(phone)) throw Object.assign(new Error("Invalid phone."), { statusCode: 400 });
-  if (address.length < 5 || address.length > 300) throw Object.assign(new Error("Invalid address."), { statusCode: 400 });
-  if (!["COD", "KPay", "WavePay"].includes(payment)) throw Object.assign(new Error("Invalid payment method."), { statusCode: 400 });
+  if (note.length > 250) throw Object.assign(new Error("Invalid note."), { statusCode: 400 });
+  if (!["COD", "KPay", "WavePay"].includes(paymentMethod)) throw Object.assign(new Error("Invalid payment method."), { statusCode: 400 });
+
+  let address = "";
+  let recipient = null;
+  if (orderType === "self") {
+    address = typeof body.address === "string" ? body.address.trim() : "";
+    if (address.length < 5 || address.length > 300) {
+      throw Object.assign(new Error("Invalid address."), { statusCode: 400 });
+    }
+  } else {
+    const rec = body.recipient;
+    if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
+      throw Object.assign(new Error("Recipient details are required."), { statusCode: 400 });
+    }
+    const rName = typeof rec.name === "string" ? rec.name.trim() : "";
+    const rContact = typeof rec.contact === "string" ? rec.contact.trim() : "";
+    const rAddress = typeof rec.address === "string" ? rec.address.trim() : "";
+    if (rName.length < 2 || rName.length > 80) throw Object.assign(new Error("Invalid recipient name."), { statusCode: 400 });
+    if (rContact.length < 5 || rContact.length > 120) throw Object.assign(new Error("Invalid recipient contact."), { statusCode: 400 });
+    if (rAddress.length < 5 || rAddress.length > 300) throw Object.assign(new Error("Invalid recipient address."), { statusCode: 400 });
+    address = rAddress;
+    recipient = { name: rName, contact: rContact, address: rAddress };
+  }
+
+  const isWallet = paymentMethod === "KPay" || paymentMethod === "WavePay";
+  let walletDetails = null;
+  if (isWallet) {
+    const walletAccountName = typeof body.walletAccountName === "string" ? body.walletAccountName.trim() : "";
+    const walletPhoneRaw = typeof body.walletPhone === "string" ? body.walletPhone.trim() : "";
+    const walletPhone = walletPhoneRaw.replace(/[\s-]/g, "");
+    const hasSlip = Boolean(body.hasSlip);
+    if (walletAccountName.length < 2 || walletAccountName.length > 80) {
+      throw Object.assign(new Error("Invalid wallet account name."), { statusCode: 400 });
+    }
+    if (!/^09\d{7,10}$/.test(walletPhone)) {
+      throw Object.assign(new Error("Invalid wallet phone."), { statusCode: 400 });
+    }
+    walletDetails = { walletAccountName, walletPhone, hasSlip };
+  }
+
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50) {
     throw Object.assign(new Error("Order items are invalid."), { statusCode: 400 });
   }
@@ -411,7 +535,7 @@ function validateOrder(body, productsById) {
   }
 
   const items = [];
-  let total = 0;
+  let subtotal = 0;
   for (const [id, qty] of qtyById) {
     const p = productsById.get(id);
     const stock = Number(p.stock) || 0;
@@ -420,10 +544,26 @@ function validateOrder(body, productsById) {
     }
     const price = Number(p.price) || 0;
     items.push({ id, name: p.name, qty, price });
-    total += price * qty;
+    subtotal += price * qty;
   }
 
-  return { customerName: name, phone, address, payment, items, total };
+  const deliveryFee = DELIVERY_FEE;
+  const total = subtotal + deliveryFee;
+
+  return {
+    orderType,
+    customerName: name,
+    phone,
+    address,
+    ...(recipient ? { recipient } : {}),
+    ...(note ? { note } : {}),
+    payment: paymentMethod,
+    ...(walletDetails || {}),
+    deliveryFee,
+    subtotal,
+    total,
+    items
+  };
 }
 
 function sanitizeForTelegram(text) {
@@ -498,7 +638,6 @@ async function serveFile(req, res, filePath) {
       "form-action 'self'"
     ].join("; ");
   }
-  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   res.writeHead(200, headers);
   if (req.method === "HEAD") { res.end(); return; }
   fs.createReadStream(filePath).pipe(res);
@@ -512,9 +651,10 @@ function safeJoin(base, requestPath) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const requestUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const requestPath = requestUrl.pathname;
   try {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    const pathname = url.pathname;
+    const pathname = requestPath;
 
     if (pathname.startsWith("/api/")) {
       const allowed = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "OPTIONS"]);
@@ -538,15 +678,73 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === "/api/admin/auth-status" && req.method === "GET") {
+      if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 60, key: "admin-auth-status" })) return;
+      const custom = Boolean(readAdminAuth());
+      sendJson(res, 200, { ok: true, configured: isAdminPassConfigured(), hasCustomPasscode: custom });
+      return;
+    }
+
+    if (pathname === "/api/admin/setup" && req.method === "POST") {
+      if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-setup" })) return;
+      if (isAdminPassConfigured()) {
+        sendJson(res, 409, { error: "Admin passcode is already configured." });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const passcode = body && typeof body.passcode === "string" ? body.passcode : "";
+      const confirm = body && typeof body.confirmPasscode === "string" ? body.confirmPasscode : "";
+      if (passcode.length < 12 || passcode.length > 128) {
+        sendJson(res, 400, { error: "Passcode must be between 12 and 128 characters." });
+        return;
+      }
+      if (confirm && passcode !== confirm) {
+        sendJson(res, 400, { error: "Passcodes do not match." });
+        return;
+      }
+      await withWriteLock(() => {
+        if (isAdminPassConfigured()) {
+          throw Object.assign(new Error("Admin passcode is already configured."), { statusCode: 409 });
+        }
+        writeJsonFileAtomic(ADMIN_AUTH_PATH, hashPasscode(passcode));
+      });
+      const token = createAdminSession();
+      sendJson(res, 200, { ok: true, token, expiresInMs: SESSION_TTL_MS });
+      return;
+    }
+
+    if (pathname === "/api/admin/passcode" && req.method === "POST") {
+      if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-passcode-change" })) return;
+      if (!requireAdmin(req, res)) return;
+      const body = await readJsonBody(req);
+      const currentPasscode = body && typeof body.currentPasscode === "string" ? body.currentPasscode : "";
+      const newPasscode = body && typeof body.newPasscode === "string" ? body.newPasscode : "";
+      if (!verifyAdminPasscode(currentPasscode)) {
+        sendJson(res, 401, { error: "Current passcode is incorrect." });
+        return;
+      }
+      if (newPasscode.length < 12 || newPasscode.length > 128) {
+        sendJson(res, 400, { error: "New passcode must be between 12 and 128 characters." });
+        return;
+      }
+      await withWriteLock(() => {
+        writeJsonFileAtomic(ADMIN_AUTH_PATH, hashPasscode(newPasscode));
+      });
+      adminSessions.clear();
+      const token = createAdminSession();
+      sendJson(res, 200, { ok: true, token, expiresInMs: SESSION_TTL_MS });
+      return;
+    }
+
     if (pathname === "/api/admin/login" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-login" })) return;
       if (!isAdminPassConfigured()) {
-        sendJson(res, 503, { error: "Admin is not configured. Set ADMIN_PASSCODE (min 12 chars) on the server." });
+        sendJson(res, 503, { error: "Admin is not configured. Set a custom passcode first." });
         return;
       }
       const body = await readJsonBody(req);
       const pass = body && typeof body.passcode === "string" ? body.passcode : "";
-      if (!safeEqual(pass, ADMIN_PASSCODE)) {
+      if (!verifyAdminPasscode(pass)) {
         console.warn(`[auth] Failed admin login from ${getClientIp(req)}`);
         sendJson(res, 401, { error: "Wrong passcode." });
         return;
@@ -572,6 +770,14 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/data/products.json" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-static" })) return;
       sendJson(res, 200, readProducts());
+      return;
+    }
+
+    if (pathname === "/favicon.ico" && req.method === "GET") {
+      // Prevent repeated 404 console noise; serve an empty 204 so browsers stop
+      // requesting it and no favicon file is needed.
+      res.writeHead(204, securityHeaders({ "Cache-Control": "public, max-age=86400" }));
+      res.end();
       return;
     }
 
@@ -722,6 +928,30 @@ const server = http.createServer(async (req, res) => {
       await serveFile(req, res, target);
       return;
     }
+    // Shared theme/base CSS lives at the repo root in /css (e.g. /css/themes.css).
+    if (pathname.startsWith("/css/")) {
+      const rel = pathname.slice("/css/".length);
+      const target = safeJoin(path.join(ROOT, "css"), rel);
+      if (!target) { sendJson(res, 404, { error: "Not found." }); return; }
+      await serveFile(req, res, target);
+      return;
+    }
+    // Storefront assets under wash/ (e.g. /wash/css/order.css, /wash/img/*).
+    if (pathname.startsWith("/wash/")) {
+      const rel = pathname.slice("/wash/".length);
+      const target = safeJoin(PUBLIC_DIR, rel);
+      if (!target) { sendJson(res, 404, { error: "Not found." }); return; }
+      await serveFile(req, res, target);
+      return;
+    }
+    // Local third-party copies (e.g. /vendor/bootstrap.min.css).
+    if (pathname.startsWith("/vendor/")) {
+      const rel = pathname.slice("/vendor/".length);
+      const target = safeJoin(path.join(ROOT, "vendor"), rel);
+      if (!target) { sendJson(res, 404, { error: "Not found." }); return; }
+      await serveFile(req, res, target);
+      return;
+    }
     if (pathname.startsWith("/img/")) {
       const rel = pathname.slice("/img/".length);
       const target = safeJoin(IMAGE_DIR, rel);
@@ -740,7 +970,12 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 404, { error: "Not found." });
   } catch (err) {
     const status = Number.isInteger(err.statusCode) ? err.statusCode : 500;
-    if (status >= 500) console.error(`[error] ${err.message}`);
+    if (status === 400 || status === 413 || status === 422) {
+      // Helpful diagnostics for clients, but never log secrets or full bodies.
+      console.warn(`[http] ${req.method} ${requestPath} -> ${status}: ${err.message}`);
+    } else if (status >= 500) {
+      console.error(`[error] ${req.method} ${requestPath}: ${err.message}`);
+    }
     if (!res.headersSent) sendJson(res, status, { error: status === 500 ? "Internal server error." : err.message });
   }
 });

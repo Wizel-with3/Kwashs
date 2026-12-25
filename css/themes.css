@@ -1,0 +1,102 @@
+/*
+ * css/themes.css — shared theme tokens, base/reset, and theme switching.
+ *
+ * Themes are applied by setting `data-theme` on a root element (e.g. <html>
+ * or a container). The default (no attribute, or `data-theme="light"`) uses the
+ * `:root` palette. Adding a new theme later only requires adding a
+ * `[data-theme="<name>"]` block that overrides the `--kx-*` tokens.
+ *
+ * Pages must load this file BEFORE their page-specific CSS so page overrides
+ * and tokens resolve predictably.
+ */
+
+:root {
+  /* Core palette (light / default) */
+  --kx-bg: #f4f7f4;
+  --kx-surface: #ffffff;
+  --kx-cream: #faf8f5;
+  --kx-sand: #ebe5dc;
+  --kx-text: #1f2e1f;
+  --kx-muted: #55684f;
+  --kx-soft-muted: #6f826d;
+  --kx-accent: #2d422d;
+  --kx-border: #e2e7e2;
+  --kx-border-strong: #cfd7cd;
+  --kx-danger: #b42318;
+  --kx-danger-bg: #fef3f2;
+  --kx-warning: #b45309;
+  --kx-warning-bg: #fffbeb;
+  --kx-success: #166534;
+  --kx-success-bg: #ecfdf3;
+  --kx-info: #0b5c6b;
+  --kx-info-bg: #e6f4f7;
+
+  /* Effects / radii */
+  --kx-shadow: 0 1px 2px rgba(31, 46, 31, 0.04), 0 8px 24px rgba(31, 46, 31, 0.05);
+  --kx-radius: 1rem;
+  --kx-radius-sm: 0.75rem;
+
+  /* Semantic aliases (used by wash.html which had no token source) */
+  --kx-soft: #f4f7f4;
+}
+
+/* Dark theme — override tokens only; component rules stay identical. */
+[data-theme="dark"] {
+  --kx-bg: #141a15;
+  --kx-surface: #1c231d;
+  --kx-cream: #1f2620;
+  --kx-sand: #2b322b;
+  --kx-text: #e8ece8;
+  --kx-muted: #a9b6a9;
+  --kx-soft-muted: #8b998c;
+  --kx-accent: #9dbc9a;
+  --kx-border: #2e372f;
+  --kx-border-strong: #3b453c;
+  --kx-danger: #ff8b82;
+  --kx-danger-bg: #3a1f1d;
+  --kx-warning: #f0b24a;
+  --kx-warning-bg: #3a2f18;
+  --kx-success: #7ed49b;
+  --kx-success-bg: #1c3324;
+  --kx-info: #6fc3d1;
+  --kx-info-bg: #173036;
+  --kx-soft: #222a23;
+  --kx-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Shared base / reset (kept minimal so it is safe on every page). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--kx-text);
+  background: var(--kx-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--kx-border-strong);
+  color: var(--kx-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
