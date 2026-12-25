@@ -5,8 +5,8 @@ const checks = [
   ['bootstrap css', s.includes('bootstrap.min.css')],
   ['bootstrap js bundle', s.includes('bootstrap.bundle.min.js')],
   ['viewport meta', s.includes('name="viewport"')],
-  ['col-lg-8', s.includes('col-lg-8')],
-  ['col-lg-4', s.includes('col-lg-4')],
+  ['col-lg-7', s.includes('col-lg-7')],
+  ['col-lg-5', s.includes('col-lg-5')],
   ['products api', s.includes('/api/products')],
   ['orders api', s.includes('/api/orders')]
 ];

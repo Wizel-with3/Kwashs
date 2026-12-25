@@ -42,8 +42,36 @@ h1, h2, h3, h4, h5, h6 { hyphens: auto; min-height: 1.2em; }
 .product-card { transition: transform .25s ease, box-shadow .25s ease; }
 .product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(31, 46, 31, 0.08); }
 .product-card:hover .product-card-img { transform: scale(1.04); }
-.product-add-btn { transition: background-color .2s ease, transform .15s ease; }
-.product-add-btn:not(:disabled):hover { background: #2d422d !important; transform: translateY(-1px); }
+.product-card-actions { flex-wrap: nowrap; }
+.product-add-btn, .product-order-btn {
+  font-size: 0.72rem;
+  line-height: 1.25;
+  padding: 0.48rem 0.6rem;
+  white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+}
+.product-add-btn {
+  background: #f4f7f4;
+  color: #1f2e1f;
+  border: 1px solid #d5dfd5;
+}
+.product-add-btn:hover {
+  background: #e3ebe3;
+  color: #1f2e1f;
+  border-color: #b8cbb8;
+  transform: translateY(-1px);
+}
+.product-order-btn {
+  background: #1f2e1f;
+  color: #FAF8F5;
+  border: 1px solid #1f2e1f;
+}
+.product-order-btn:hover {
+  background: #2d422d;
+  color: #FAF8F5;
+  border-color: #2d422d;
+  transform: translateY(-1px);
+}
 /* Responsive refinements */
 .brand-logo { font-size: clamp(1.35rem, 4vw, 1.9rem); }
 .hero-image-wrap { max-width: 32rem; aspect-ratio: 4 / 5; }

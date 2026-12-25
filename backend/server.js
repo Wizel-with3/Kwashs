@@ -272,15 +272,24 @@ function requireAdmin(req, res) {
 }
 
 function isTrustedOrigin(req) {
+  const host = String(req.headers.host || "").toLowerCase();
   const origin = req.headers.origin;
-  if (!origin) return true;
-  try {
-    const o = new URL(origin);
-    const host = String(req.headers.host || "").toLowerCase();
-    return o.host.toLowerCase() === host;
-  } catch {
-    return false;
+  if (origin) {
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
   }
+  const referer = req.headers.referer;
+  if (referer) {
+    try {
+      return new URL(referer).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function requireTrustedOrigin(req, res) {
@@ -296,6 +305,7 @@ function readJsonBody(req) {
     req.on("data", (chunk) => {
       bytes += chunk.length;
       if (bytes > MAX_BODY_BYTES) {
+        req.destroy();
         reject(Object.assign(new Error("Request body is too large."), { statusCode: 413 }));
         return;
       }
