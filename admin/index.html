@@ -955,20 +955,53 @@
       clearChangesBtn.classList.toggle("hidden", dirtyIds.size === 0);
     });
 
-    productsList.addEventListener("change", (event) => {
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Failed to read image file."));
+        reader.onload = () => {
+          const rawUrl = String(reader.result || "");
+          const img = new Image();
+          img.onerror = () => resolve(rawUrl);
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) { resolve(rawUrl); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            const out = canvas.toDataURL(mime, 0.82);
+            resolve(out.length < rawUrl.length ? out : rawUrl);
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    productsList.addEventListener("change", async (event) => {
       const input = event.target;
       if (!input.matches("input[data-kind='image-file']")) return;
       const id = Number(input.dataset.id);
       const file = input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
+      try {
+        const dataUrl = await compressImageFile(file);
         pendingCardImages.set(id, dataUrl);
         dirtyIds.add(id);
         renderProducts();
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast(err.message || "Failed to load image.", true);
+      }
     });
 
     productsList.addEventListener("click", async (event) => {
@@ -1025,17 +1058,18 @@
       pImagePreviewWrap.classList.add("hidden");
     };
 
-    pImageFile.addEventListener("change", () => {
+    pImageFile.addEventListener("change", async () => {
       const file = pImageFile.files && pImageFile.files[0];
       if (!file) return resetImagePreview();
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedImageDataUrl = String(reader.result || "");
+      try {
+        uploadedImageDataUrl = await compressImageFile(file);
         pImagePreview.src = uploadedImageDataUrl;
         pImageName.textContent = file.name;
         pImagePreviewWrap.classList.remove("hidden");
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        resetImagePreview();
+        showToast(err.message || "Failed to load image.", true);
+      }
     });
 
     pImageClear.addEventListener("click", resetImagePreview);

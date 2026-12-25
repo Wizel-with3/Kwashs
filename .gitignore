@@ -23,6 +23,7 @@ node_modules/
 # Runtime data (ignored at deploy; keep safe sample seeds in backend/seed/)
 orders.json
 admin-auth.json
+backend/data/uploads/
 *.pii
 
 # Tooling / worktrees / release archives

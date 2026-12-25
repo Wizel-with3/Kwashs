@@ -39,10 +39,11 @@ const DATA_DIR = path.join(__dirname, "data");
 const PRODUCTS_PATH = path.join(DATA_DIR, "products.json");
 const ORDERS_PATH = path.join(DATA_DIR, "orders.json");
 const ADMIN_AUTH_PATH = path.join(DATA_DIR, "admin-auth.json");
+const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const PRODUCTS_SEED_PATH = path.join(__dirname, "seed", "products.json");
 const ORDERS_SEED_PATH = path.join(__dirname, "seed", "orders.json");
 const IMAGE_DIR = path.join(PUBLIC_DIR, "img");
-const MAX_BODY_BYTES = 256 * 1024;
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const PORT_RAW = process.env.PORT || "3000";
 const PORT_PARSED = Number.parseInt(PORT_RAW, 10);
 const PORT = Number.isInteger(PORT_PARSED) && PORT_PARSED >= 1 && PORT_PARSED <= 65535 ? PORT_PARSED : 3000;
@@ -302,16 +303,21 @@ function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let bytes = 0;
+    let tooLarge = false;
     req.on("data", (chunk) => {
       bytes += chunk.length;
       if (bytes > MAX_BODY_BYTES) {
-        req.destroy();
-        reject(Object.assign(new Error("Request body is too large."), { statusCode: 413 }));
+        tooLarge = true;
+        chunks.length = 0;
         return;
       }
-      chunks.push(chunk);
+      if (!tooLarge) chunks.push(chunk);
     });
     req.on("end", () => {
+      if (tooLarge) {
+        reject(Object.assign(new Error("Request body is too large (max 2MB)."), { statusCode: 413 }));
+        return;
+      }
       const raw = Buffer.concat(chunks).toString("utf8");
       if (!raw) {
         resolve({});
@@ -420,6 +426,41 @@ function seedFrom(prodSeed, ordersSeed) {
   }
 }
 
+function detectImageMagic(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "png";
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
+  if (buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") return "webp";
+  return null;
+}
+
+function saveDataUrlImage(dataUrl) {
+  const m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataUrl || "").trim());
+  if (!m) throw Object.assign(new Error("Unsupported image format. Use PNG, JPG, or WEBP."), { statusCode: 400 });
+  const buf = Buffer.from(m[2], "base64");
+  if (buf.length === 0 || buf.length > 1.5 * 1024 * 1024) {
+    throw Object.assign(new Error("Uploaded image must be under 1.5MB."), { statusCode: 400 });
+  }
+  const ext = detectImageMagic(buf);
+  if (!ext) throw Object.assign(new Error("Invalid image file content."), { statusCode: 400 });
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  const filename = `${randomUUID()}.${ext}`;
+  const target = path.join(UPLOADS_DIR, filename);
+  fs.writeFileSync(target, buf);
+  return `uploads/${filename}`;
+}
+
+function normalizeProductImage(raw) {
+  const val = typeof raw === "string" ? raw.trim() : "";
+  if (!val) return "";
+  if (val.startsWith("data:image/")) return saveDataUrlImage(val);
+  const cleaned = val.replace(/^\/+/, "");
+  if (/^(img|uploads)\/[a-zA-Z0-9._\/-]+$/.test(cleaned) && !cleaned.includes("..")) {
+    return cleaned;
+  }
+  throw Object.assign(new Error("Image must be an uploaded PNG/JPG/WEBP or path like img/file.jpg."), { statusCode: 400 });
+}
+
 function validateNewProduct(body, products) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw Object.assign(new Error("Invalid product data."), { statusCode: 400 });
@@ -431,8 +472,8 @@ function validateNewProduct(body, products) {
   const actives = typeof body.actives === "string" ? body.actives.trim() : "";
   const tag = typeof body.tag === "string" ? body.tag.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
-  const image = typeof body.image === "string" ? body.image.trim().replace(/^\/+/, "") : "";
-  const studio = typeof body.studio === "string" ? body.studio.trim().replace(/^\/+/, "") : "";
+  const image = normalizeProductImage(body.image);
+  const studio = normalizeProductImage(body.studio);
   const price = Number(body.price);
   const stock = Number(body.stock);
   const rating = body.rating === undefined || body.rating === "" ? 4.8 : Number(body.rating);
@@ -445,8 +486,6 @@ function validateNewProduct(body, products) {
   if (actives.length > 300) throw Object.assign(new Error("Actives text is too long."), { statusCode: 400 });
   if (tag.length > 40) throw Object.assign(new Error("Tag is too long."), { statusCode: 400 });
   if (description.length > 1000) throw Object.assign(new Error("Description is too long."), { statusCode: 400 });
-  const imgOk = (v) => v === "" || /^img\/[a-zA-Z0-9._\/-]+$/.test(v);
-  if (!imgOk(image) || !imgOk(studio)) throw Object.assign(new Error("Image path must be like img/file.jpg."), { statusCode: 400 });
   if (!Number.isFinite(price) || price < 0 || price > 100000000) throw Object.assign(new Error("Invalid price."), { statusCode: 400 });
   if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw Object.assign(new Error("Invalid stock."), { statusCode: 400 });
   if (!Number.isFinite(rating) || rating < 0 || rating > 5) throw Object.assign(new Error("Rating must be between 0 and 5."), { statusCode: 400 });
@@ -886,6 +925,25 @@ const server = http.createServer(async (req, res) => {
             throw err;
           }
           const p = byId.get(id);
+          if (u.name !== undefined) {
+            const name = typeof u.name === "string" ? u.name.trim() : "";
+            if (name.length < 2 || name.length > 120) {
+              throw Object.assign(new Error("Name must be between 2 and 120 characters."), { statusCode: 400 });
+            }
+            p.name = name;
+          }
+          if (u.mmName !== undefined) {
+            const mmName = typeof u.mmName === "string" ? u.mmName.trim() : "";
+            if (mmName.length > 200) {
+              throw Object.assign(new Error("Myanmar name is too long."), { statusCode: 400 });
+            }
+            p.mmName = mmName;
+          }
+          if (u.image !== undefined) {
+            const nextImage = normalizeProductImage(u.image);
+            p.image = nextImage;
+            p.studio = nextImage;
+          }
           if (u.price !== undefined) {
             const price = Number(u.price);
             if (!Number.isFinite(price) || price < 0 || price > 100000000) {
@@ -904,7 +962,7 @@ const server = http.createServer(async (req, res) => {
             }
             p.stock = stock;
           }
-          applied.push({ id: p.id, price: p.price, stock: p.stock });
+          applied.push({ id: p.id, name: p.name, mmName: p.mmName, image: p.image, price: p.price, stock: p.stock });
         }
         writeJsonFileAtomic(PRODUCTS_PATH, products);
         return { products, applied };
@@ -965,6 +1023,13 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/img/")) {
       const rel = pathname.slice("/img/".length);
       const target = safeJoin(IMAGE_DIR, rel);
+      if (!target) { sendJson(res, 404, { error: "Not found." }); return; }
+      await serveFile(req, res, target);
+      return;
+    }
+    if (pathname.startsWith("/uploads/")) {
+      const rel = pathname.slice("/uploads/".length);
+      const target = safeJoin(UPLOADS_DIR, rel);
       if (!target) { sendJson(res, 404, { error: "Not found." }); return; }
       await serveFile(req, res, target);
       return;
