@@ -24,6 +24,10 @@ node_modules/
 orders.json
 admin-auth.json
 backend/data/uploads/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
 *.pii
 
 # Tooling / worktrees / release archives

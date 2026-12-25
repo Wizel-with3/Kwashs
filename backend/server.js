@@ -33,9 +33,11 @@ function loadEnvFile(filePath) {
 loadEnvFile(path.join(ROOT, ".env"));
 loadEnvFile(path.join(__dirname, ".env"));
 
+const { createDb } = require("./db");
+
 const PUBLIC_DIR = path.join(ROOT, "wash");
 const ADMIN_DIR = path.join(ROOT, "admin");
-const DATA_DIR = path.join(__dirname, "data");
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "data"));
 const PRODUCTS_PATH = path.join(DATA_DIR, "products.json");
 const ORDERS_PATH = path.join(DATA_DIR, "orders.json");
 const ADMIN_AUTH_PATH = path.join(DATA_DIR, "admin-auth.json");
@@ -43,6 +45,9 @@ const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const PRODUCTS_SEED_PATH = path.join(__dirname, "seed", "products.json");
 const ORDERS_SEED_PATH = path.join(__dirname, "seed", "orders.json");
 const IMAGE_DIR = path.join(PUBLIC_DIR, "img");
+const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
+const DB_PATH = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(DATA_DIR, "wah.db");
+const db = createDb({ dataDir: DATA_DIR, dbPath: DB_PATH, databaseUrl: DATABASE_URL });
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const PORT_RAW = process.env.PORT || "3000";
 const PORT_PARSED = Number.parseInt(PORT_RAW, 10);
@@ -169,10 +174,9 @@ function safeEqual(a, b) {
   try { return timingSafeEqual(aa, bb); } catch { return false; }
 }
 
-function readAdminAuth() {
+async function readAdminAuth() {
   try {
-    const raw = fs.readFileSync(ADMIN_AUTH_PATH, "utf8");
-    const parsed = JSON.parse(raw);
+    const parsed = await db.getAdminAuth();
     if (
       parsed &&
       typeof parsed === "object" &&
@@ -193,13 +197,13 @@ function hashPasscode(passcode, saltHex) {
   return { salt, hash, updatedAt: new Date().toISOString() };
 }
 
-function isAdminPassConfigured() {
-  return Boolean(readAdminAuth()) || (typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12);
+async function isAdminPassConfigured() {
+  return Boolean(await readAdminAuth()) || (typeof ADMIN_PASSCODE === "string" && ADMIN_PASSCODE.length >= 12);
 }
 
-function verifyAdminPasscode(passcode) {
+async function verifyAdminPasscode(passcode) {
   if (typeof passcode !== "string" || !passcode) return false;
-  const stored = readAdminAuth();
+  const stored = await readAdminAuth();
   if (stored) {
     try {
       const candidate = nodeCrypto.scryptSync(passcode, stored.salt, 64);
@@ -262,8 +266,8 @@ function revokeAdminSession(req) {
   if (typeof token === "string" && token) adminSessions.delete(token);
 }
 
-function requireAdmin(req, res) {
-  if (!isAdminPassConfigured()) {
+async function requireAdmin(req, res) {
+  if (!(await isAdminPassConfigured())) {
     sendJson(res, 503, { error: "Admin is not configured. Set ADMIN_PASSCODE (min 12 chars) on the server." });
     return false;
   }
@@ -723,20 +727,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/health" && req.method === "GET") {
-      sendJson(res, 200, { ok: true });
+      sendJson(res, 200, { ok: true, db: db.mode });
       return;
     }
 
     if (pathname === "/api/admin/auth-status" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 60, key: "admin-auth-status" })) return;
-      const custom = Boolean(readAdminAuth());
-      sendJson(res, 200, { ok: true, configured: isAdminPassConfigured(), hasCustomPasscode: custom });
+      const custom = Boolean(await readAdminAuth());
+      sendJson(res, 200, { ok: true, configured: await isAdminPassConfigured(), hasCustomPasscode: custom });
       return;
     }
 
     if (pathname === "/api/admin/setup" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-setup" })) return;
-      if (isAdminPassConfigured()) {
+      if (await isAdminPassConfigured()) {
         sendJson(res, 409, { error: "Admin passcode is already configured." });
         return;
       }
@@ -751,11 +755,11 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { error: "Passcodes do not match." });
         return;
       }
-      await withWriteLock(() => {
-        if (isAdminPassConfigured()) {
+      await withWriteLock(async () => {
+        if (await isAdminPassConfigured()) {
           throw Object.assign(new Error("Admin passcode is already configured."), { statusCode: 409 });
         }
-        writeJsonFileAtomic(ADMIN_AUTH_PATH, hashPasscode(passcode));
+        await db.setAdminAuth(hashPasscode(passcode));
       });
       const token = createAdminSession();
       sendJson(res, 200, { ok: true, token, expiresInMs: SESSION_TTL_MS });
@@ -764,11 +768,11 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/admin/passcode" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-passcode-change" })) return;
-      if (!requireAdmin(req, res)) return;
+      if (!(await requireAdmin(req, res))) return;
       const body = await readJsonBody(req);
       const currentPasscode = body && typeof body.currentPasscode === "string" ? body.currentPasscode : "";
       const newPasscode = body && typeof body.newPasscode === "string" ? body.newPasscode : "";
-      if (!verifyAdminPasscode(currentPasscode)) {
+      if (!(await verifyAdminPasscode(currentPasscode))) {
         sendJson(res, 401, { error: "Current passcode is incorrect." });
         return;
       }
@@ -776,8 +780,8 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { error: "New passcode must be between 12 and 128 characters." });
         return;
       }
-      await withWriteLock(() => {
-        writeJsonFileAtomic(ADMIN_AUTH_PATH, hashPasscode(newPasscode));
+      await withWriteLock(async () => {
+        await db.setAdminAuth(hashPasscode(newPasscode));
       });
       adminSessions.clear();
       const token = createAdminSession();
@@ -787,13 +791,13 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/admin/login" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 10, key: "admin-login" })) return;
-      if (!isAdminPassConfigured()) {
+      if (!(await isAdminPassConfigured())) {
         sendJson(res, 503, { error: "Admin is not configured. Set a custom passcode first." });
         return;
       }
       const body = await readJsonBody(req);
       const pass = body && typeof body.passcode === "string" ? body.passcode : "";
-      if (!verifyAdminPasscode(pass)) {
+      if (!(await verifyAdminPasscode(pass))) {
         console.warn(`[auth] Failed admin login from ${getClientIp(req)}`);
         sendJson(res, 401, { error: "Wrong passcode." });
         return;
@@ -812,13 +816,13 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/products" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-read" })) return;
-      sendJson(res, 200, readProducts());
+      sendJson(res, 200, await db.getProducts());
       return;
     }
 
     if (pathname === "/data/products.json" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 60 * 1000, max: 120, key: "products-static" })) return;
-      sendJson(res, 200, readProducts());
+      sendJson(res, 200, await db.getProducts());
       return;
     }
 
@@ -832,37 +836,28 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/orders" && req.method === "GET") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 60, key: "admin-orders-read" })) return;
-      if (!requireAdmin(req, res)) return;
-      sendJson(res, 200, readOrders());
+      if (!(await requireAdmin(req, res))) return;
+      sendJson(res, 200, await db.getOrders());
       return;
     }
 
     if (pathname === "/api/orders" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 10 * 60 * 1000, max: 20, key: "order-create" })) return;
       const body = await readJsonBody(req);
-      const result = await withWriteLock(() => {
-        const products = readProducts();
+      const result = await withWriteLock(() => db.createOrderAtomic((products) => {
         const byId = new Map(products.map(p => [Number(p.id), p]));
         const order = validateOrder(body, byId);
-
         for (const item of order.items) {
           const p = byId.get(item.id);
           p.stock = Math.max(0, (Number(p.stock) || 0) - item.qty);
         }
-        writeJsonFileAtomic(PRODUCTS_PATH, products);
-
-        const orders = readOrders();
-        const saved = {
+        return {
           id: "ORD-" + randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase(),
           createdAt: new Date().toISOString(),
           status: "Pending",
           ...order
         };
-        orders.unshift(saved);
-        if (orders.length > 500) orders.length = 500;
-        writeJsonFileAtomic(ORDERS_PATH, orders);
-        return { saved, products };
-      });
+      }));
 
       notifyNewOrder(result.saved);
       sendJson(res, 201, { ok: true, order: result.saved, products: result.products });
@@ -871,7 +866,7 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname.startsWith("/api/orders/") && req.method === "PATCH") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 60, key: "admin-order-update" })) return;
-      if (!requireAdmin(req, res)) return;
+      if (!(await requireAdmin(req, res))) return;
       const id = decodeURIComponent(pathname.slice("/api/orders/".length)).slice(0, 80);
       const body = await readJsonBody(req);
       const status = body && body.status;
@@ -879,14 +874,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { error: "Invalid status." });
         return;
       }
-      const order = await withWriteLock(() => {
-        const orders = readOrders();
-        const found = orders.find(o => o.id === id);
-        if (!found) return null;
-        found.status = status;
-        writeJsonFileAtomic(ORDERS_PATH, orders);
-        return found;
-      });
+      const order = await withWriteLock(() => db.updateOrderStatus(id, status));
       if (!order) { sendJson(res, 404, { error: "Order not found." }); return; }
       sendJson(res, 200, { ok: true, order });
       return;
@@ -894,30 +882,23 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/products" && req.method === "POST") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 40, key: "admin-products-create" })) return;
-      if (!requireAdmin(req, res)) return;
+      if (!(await requireAdmin(req, res))) return;
       const body = await readJsonBody(req);
-      const result = await withWriteLock(() => {
-        const products = readProducts();
-        const product = validateNewProduct(body, products);
-        products.push(product);
-        writeJsonFileAtomic(PRODUCTS_PATH, products);
-        return { products, product };
-      });
+      const result = await withWriteLock(() => db.createProduct((products) => validateNewProduct(body, products)));
       sendJson(res, 201, { ok: true, product: result.product, products: result.products });
       return;
     }
 
     if (pathname === "/api/products" && req.method === "PUT") {
       if (!rateLimit(req, res, { windowMs: 15 * 60 * 1000, max: 40, key: "admin-products-update" })) return;
-      if (!requireAdmin(req, res)) return;
+      if (!(await requireAdmin(req, res))) return;
       const body = await readJsonBody(req);
       const updates = Array.isArray(body && body.updates) ? body.updates : null;
       if (!updates || updates.length > 200) { sendJson(res, 400, { error: "updates array is required." }); return; }
-      const result = await withWriteLock(() => {
-        const products = readProducts();
+      const result = await withWriteLock(() => db.updateProducts(updates, (products, list) => {
         const byId = new Map(products.map(p => [Number(p.id), p]));
         const applied = [];
-        for (const u of updates) {
+        for (const u of list) {
           const id = Number(u && u.id);
           if (!byId.has(id)) {
             const err = new Error(`Unknown product: ${String(u && u.id).slice(0, 20)}`);
@@ -964,9 +945,8 @@ const server = http.createServer(async (req, res) => {
           }
           applied.push({ id: p.id, name: p.name, mmName: p.mmName, image: p.image, price: p.price, stock: p.stock });
         }
-        writeJsonFileAtomic(PRODUCTS_PATH, products);
-        return { products, applied };
-      });
+        return applied;
+      }));
       sendJson(res, 200, { ok: true, products: result.products, updated: result.applied });
       return;
     }
@@ -1055,28 +1035,39 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-seedFrom(PRODUCTS_SEED_PATH, ORDERS_SEED_PATH);
-
 server.requestTimeout = 30_000;
 server.headersTimeout = 35_000;
 
-server.listen(PORT, HOST, () => {
-  if (!isAdminPassConfigured()) {
-    const reason = ADMIN_PASSCODE.length === 0
-      ? "ADMIN_PASSCODE is not set"
-      : `ADMIN_PASSCODE is too short (length ${ADMIN_PASSCODE.length}, minimum 12)`;
-    console.warn(`[security] ${reason}. Admin endpoints are disabled until configured.`);
-    if (IS_PRODUCTION) {
-      console.error("[security] Production requires ADMIN_PASSCODE >= 12 chars. Set it in the Render environment, never in code.");
+async function start() {
+  await db.seedIfEmpty({
+    productsPaths: [PRODUCTS_PATH, PRODUCTS_SEED_PATH],
+    ordersPaths: [ORDERS_PATH, ORDERS_SEED_PATH],
+    adminAuthPath: ADMIN_AUTH_PATH
+  });
+
+  server.listen(PORT, HOST, async () => {
+    if (!(await isAdminPassConfigured())) {
+      const reason = ADMIN_PASSCODE.length === 0
+        ? "ADMIN_PASSCODE is not set"
+        : `ADMIN_PASSCODE is too short (length ${ADMIN_PASSCODE.length}, minimum 12)`;
+      console.warn(`[security] ${reason}. Admin endpoints are disabled until configured.`);
+      if (IS_PRODUCTION) {
+        console.error("[security] Production requires ADMIN_PASSCODE >= 12 chars or a custom passcode in DB.");
+      }
     }
-  }
-  if (ADMIN_PASSCODE.length > 0 && ADMIN_PASSCODE.length < 12) {
-    console.warn("[security] Use a strong random passcode of 12+ characters in production.");
-  }
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
-    console.warn("[telegram] Telegram notifications are disabled (set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID).");
-  }
-  console.log(`KodeX Wash server running at http://${HOST}:${PORT}`);
-  console.log(`Admin panel: http://${HOST}:${PORT}/admin`);
-  console.log(`Data directory: ${path.relative(process.cwd(), DATA_DIR) || DATA_DIR}`);
+    if (ADMIN_PASSCODE.length > 0 && ADMIN_PASSCODE.length < 12) {
+      console.warn("[security] Use a strong random passcode of 12+ characters in production.");
+    }
+    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+      console.warn("[telegram] Telegram notifications are disabled (set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID).");
+    }
+    console.log(`KodeX Wash server running at http://${HOST}:${PORT}`);
+    console.log(`Admin panel: http://${HOST}:${PORT}/admin`);
+    console.log(`Database: ${db.mode} (${db.location})`);
+  });
+}
+
+start().catch((err) => {
+  console.error("[fatal] Failed to start server:", err);
+  process.exit(1);
 });
